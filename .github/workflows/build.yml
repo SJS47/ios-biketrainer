@@ -2,11 +2,19 @@ name: Build und Test
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       runner:
         description: "Mac-Rechner (macos-15-intel, macos-latest, macos-26)"
         default: macos-15-intel
+      screenshots:
+        description: "Im Simulator starten und Bildschirmfotos machen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
 
 defaults:
   run:
@@ -51,8 +59,30 @@ jobs:
           xtool dev build --ipa 2>&1 | tee logs/build-ipa.log
           ls -la xtool
 
+      # Kostet auf dem Intel-Mac rund 14 Minuten, deshalb nur auf Wunsch:
+      # von Hand starten oder „[bilder]“ in die Commit-Nachricht schreiben.
       - name: Im Simulator starten und Bildschirmfotos machen
+        if: github.event_name == 'workflow_dispatch' && inputs.screenshots || contains(github.event.head_commit.message, '[bilder]')
         run: bash .github/scripts/screenshots.sh
+
+      - name: Ergebnisse in den Branch „ergebnisse“ schreiben
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OUT=$RUNNER_TEMP/ergebnisse
+          mkdir -p "$OUT"
+          cp -R screenshots logs "$OUT"/ 2>/dev/null || true
+          echo "Commit: $GITHUB_SHA" > "$OUT/LAUF.txt"
+          echo "Lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$OUT/LAUF.txt"
+          xcodebuild -version >> "$OUT/LAUF.txt" 2>/dev/null || true
+          cd "$OUT"
+          git init -q -b ergebnisse
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Ergebnisse für ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" ergebnisse
 
       - name: IPA hochladen
         if: success()

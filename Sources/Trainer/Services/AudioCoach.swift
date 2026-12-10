@@ -3,7 +3,7 @@ import AVFoundation
 
 /// Warntöne, Schaltklick und Sprachansagen.
 /// Nutzt die Wiedergabe-Kategorie: klingt auch bei Stumm-Schalter und macht Musik währenddessen leiser.
-final class AudioCoach: NSObject, AVSpeechSynthesizerDelegate {
+final class AudioCoach: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable {
     enum Tone { case high, low, shiftUp, shiftDown, record }
 
     private let synth = AVSpeechSynthesizer()

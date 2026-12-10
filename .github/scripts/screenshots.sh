@@ -43,7 +43,8 @@ echo "## Simulator" >> "$SUMMARY"
 CRASHED=0
 
 running() {
-  xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q "UIKitApplication:$BUNDLE"
+  xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "$BUNDLE" >> logs/prozesse.txt || true
+  xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q -i "$BUNDLE"
 }
 
 shot() { # name, sheet, scroll, wartezeit
@@ -55,11 +56,13 @@ shot() { # name, sheet, scroll, wartezeit
   sleep "$wait"
   xcrun simctl io "$UDID" screenshot "screenshots/$name.png"
   if running; then
-    echo "- $name: läuft" >> "$SUMMARY"
+    echo "- $name: läuft" | tee -a "$SUMMARY" logs/zusammenfassung.txt
   else
-    echo "- $name: **App läuft nicht mehr (Absturz?)**" >> "$SUMMARY"
+    echo "- $name: App läuft nicht mehr (Absturz?)" | tee -a "$SUMMARY" logs/zusammenfassung.txt
     CRASHED=1
   fi
+  echo "--- Protokoll $name (Ende) ---"
+  tail -n 15 "logs/app-$name.log" || true
 }
 
 shot 01-cockpit none none 25
