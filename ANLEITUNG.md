@@ -18,7 +18,7 @@ Windows nutzen würdest. Die fertige IPA kannst du direkt herunterladen und **Sc
 2. Den obersten Lauf **„Build und Test“** mit grünem Haken antippen.
 3. Ganz unten unter **Artifacts** auf **Trainer-IPA** tippen. Das lädt eine ZIP.
 4. Die ZIP in der Dateien-App antippen, dann entpackt sie sich zu `Trainer.ipa`.
-5. Weiter mit **Schritt 7 (SideStore)**.
+5. Weiter mit **Schritt 7**: erst SideStore einrichten (7.1), dann den Trainer installieren (7.2).
 
 Die Artefakte bleiben 30 Tage erhalten. Danach unter Actions → „Build und Test“ →
 **Run workflow** einen neuen Lauf starten.
@@ -33,8 +33,7 @@ Die Schritte 1 bis 6 brauchst du nur, wenn du lieber selbst auf dem PC baust.
 - **Rund 40 GB freien Speicher**: Xcode allein ist etwa 3 GB groß, entpackt deutlich mehr
 - **Eine Apple-ID für xtool**: Am besten nimmst du dieselbe Zweit-Apple-ID wie für SideStore.
   xtool meldet sich mit Benutzername und Passwort über inoffizielle Apple-Schnittstellen an.
-- **SideStore auf dem iPhone**, schon eingerichtet. Das hast du laut deiner Recherche vor
-  (Ersteinrichtung z. B. mit iloader, Entwicklermodus an, LocalDevVPN).
+- **SideStore auf dem iPhone.** Wie du es einrichtest, steht in Schritt 7.1.
 - **Den Ordner `TrainerApp`** aus der ZIP
 
 Die Versionen in dieser Anleitung passen zu **xtool 1.24.0**, der aktuellen stabilen Version.
@@ -190,18 +189,75 @@ cp xtool/Trainer.ipa /mnt/c/Users/DEINNAME/Desktop/
 
 ## 7. Mit SideStore aufs iPhone
 
-**1. Die IPA aufs iPhone bringen.** Wähle einen Weg, Hauptsache sie landet in der Dateien-App:
-- über iCloud Drive (icloud.com im Browser → Drive → hochladen)
-- über OneDrive oder Google Drive
-- per E-Mail an dich selbst
+Mit einer kostenlosen Apple-ID läuft eine selbst installierte App 7 Tage, dann muss sie neu
+signiert werden. Das übernimmt **SideStore** direkt auf dem iPhone. Den PC brauchst du nur einmal
+zum Einrichten.
+
+### 7.1 SideStore einrichten (einmalig, etwa 20 Minuten)
+
+**Vorher:**
+- iPhone mit Code-Sperre und iOS 15 oder neuer
+- USB-Kabel
+- WLAN. Mit mobilen Daten klappt es nicht.
+- Eine Apple-ID mit Zwei-Faktor-Anmeldung. Am besten die Zweit-Apple-ID, die du auch für xtool
+  nimmst. Sie muss nicht die Apple-ID des iPhones sein.
+
+**Auf dem iPhone:**
+1. **LocalDevVPN** aus dem App Store laden, öffnen und **Connect** tippen.
+   Bei der Frage nach VPN-Konfigurationen **Erlauben** tippen und den Code eingeben.
+
+**Auf dem PC:**
+2. **iTunes** installieren, am besten direkt von <https://www.apple.com/itunes/> (Windows 64 Bit).
+   iTunes bringt den Treiber mit, über den der PC das iPhone erkennt.
+   Klappt das nicht, geht auch die Microsoft-Store-Version oder die App „Apple Geräte“.
+3. **iloader** installieren: <https://github.com/nab138/iloader/releases/latest> öffnen,
+   `iloader-windows-x64.msi` herunterladen und ausführen. Lade iloader nur von dieser Seite.
+4. Das iPhone per Kabel anschließen. Auf dem iPhone **Vertrauen** tippen und den Code eingeben.
+5. **iloader** öffnen. Oben rechts in der Geräteliste **Refresh** klicken, bis dein iPhone erscheint.
+6. Oben links mit der Apple-ID anmelden. Achte auf Groß- und Kleinschreibung.
+   - Auf dem iPhone erscheint eine Anmeldeanfrage von einem **MacBook Pro**. Das ist richtig so,
+     iloader gibt sich als Mac aus. **Erlauben** tippen.
+   - Den Bestätigungscode in iloader eingeben und **Submit** klicken.
+7. Dein iPhone oben rechts anklicken und auf dem iPhone noch einmal **Vertrauen** bestätigen.
+8. Wird der Gerätename blau, **SideStore (Stable)** klicken.
+   Warten, bis **„SideStore Installed!“** erscheint.
+
+**Wieder auf dem iPhone:**
+9. **Einstellungen → Allgemein → VPN und Geräteverwaltung** öffnen.
+   Unter „Entwickler-App“ deine Apple-ID antippen → **Vertrauen** → **Erlauben**.
+10. **Einstellungen → Datenschutz & Sicherheit → Entwicklermodus** (ganz unten) einschalten und
+    **Neustart** tippen. Nach dem Neustart **Aktivieren** tippen und den Code eingeben.
+11. **LocalDevVPN** öffnen und **Connect** tippen.
+12. **SideStore** öffnen. Lokales Netzwerk und Mitteilungen erlauben.
+13. In SideStore mit **derselben Apple-ID wie in iloader** anmelden. Falls es nicht von selbst
+    fragt: unten **Settings** → **Sign in with Apple ID**.
+14. Unten **My Apps** öffnen und neben SideStore auf den Zähler **7 DAYS** tippen.
+    Fragt SideStore nach dem Zertifikat, mit **Yes** bzw. **Refresh Now** bestätigen.
+    SideStore schließt sich kurz und ist nach ein paar Sekunden wieder da. Fertig.
+
+### 7.2 Den Trainer installieren
+
+**1. Die IPA aufs iPhone holen.** Am einfachsten direkt in Safari auf dem iPhone, wie oben in der
+Abkürzung beschrieben. Die ZIP landet in der Dateien-App unter **Downloads**. Einmal antippen,
+dann liegt dort `Trainer.ipa`.
+
+Baust du selbst am PC, bring die IPA über iCloud Drive, OneDrive oder per E-Mail aufs iPhone.
 
 **2. Installieren:**
-1. Auf dem iPhone muss LocalDevVPN laufen. SideStore braucht es zum Installieren und Auffrischen.
-2. SideStore öffnen → **Meine Apps** → **+** oben links → `Trainer.ipa` auswählen.
+1. **LocalDevVPN** öffnen und **Connect** tippen.
+2. **SideStore → My Apps → +** oben links → `Trainer.ipa` auswählen.
+3. SideStore fragt nach den **App-Erweiterungen**. Der Trainer hat eine, die Live-Aktivität.
+   Wähle **Keep App Extensions (Register App ID for Each Extension)**.
+   - **Use Main Profile** spart eine App-ID. Ob die Live-Aktivität damit läuft, konnte ich nicht testen.
+   - **Remove App Extensions** installiert die App ohne Live-Aktivität. Alles andere geht trotzdem.
 
-**Die App braucht 2 App-IDs**, eine für die App und eine für die Live-Aktivität.
-Mit der kostenlosen Apple-ID gehen höchstens 10 App-IDs pro Woche. Wenn du oft neu installierst
-und SideStore meldet, dass keine App-IDs mehr frei sind, musst du ein paar Tage warten.
+**Wie viel Platz du hast:** Mit der kostenlosen Apple-ID sind pro Gerät höchstens **3 Apps** aktiv.
+SideStore zählt mit, der Trainer auch, bleibt noch eine. LocalDevVPN zählt nicht, es kommt aus dem
+App Store.
+
+Außerdem gibt es nur **10 neue App-IDs pro Woche**. Der Trainer braucht beim ersten Installieren 2,
+eine für die App und eine für die Live-Aktivität. Updates derselben App brauchen normalerweise keine
+neuen. Meldet SideStore trotzdem, dass keine App-IDs mehr frei sind, musst du ein paar Tage warten.
 
 **3. Beim ersten Start fragt die App nach:**
 - **Bluetooth:** erlauben, sonst findet sie keine Geräte.
@@ -209,9 +265,28 @@ und SideStore meldet, dass keine App-IDs mehr frei sind, musst du ein paar Tage 
 
 **4. Live-Aktivität prüfen:** In den iOS-Einstellungen → Trainer → **Live-Aktivitäten** muss an sein.
 
-**Auf dem iPad:** Es ist dieselbe IPA. Richte SideStore auf dem iPad genauso ein wie auf dem iPhone
-und installiere dort `Trainer.ipa`. Die App erkennt das iPad und zeigt ein eigenes Layout.
-Fahrten und Einstellungen liegen pro Gerät, iPhone und iPad teilen sie nicht.
+### 7.3 Alle 7 Tage auffrischen
+
+Neben jeder App zeigt SideStore unter **My Apps**, wie viele Tage sie noch läuft.
+- SideStore frischt im Hintergrund selbst auf, wenn LocalDevVPN verbunden ist und das iPhone im WLAN ist.
+- Sicherer ist es, alle paar Tage SideStore zu öffnen, LocalDevVPN zu verbinden und **Refresh All**
+  zu tippen.
+- Ist eine App abgelaufen, startet sie nicht mehr. Deine Fahrten bleiben erhalten, nach dem
+  Auffrischen geht sie wieder.
+- **Lass SideStore selbst nie ablaufen.** Dann brauchst du wieder den PC und musst es mit iloader
+  neu installieren.
+- Nach einem iOS-Update kann die Kopplung mit dem PC ungültig werden. Meldet SideStore dann
+  Fehler beim Auffrischen, schließ das iPhone an und lass iloader die Kopplungsdatei
+  (*pairing file*) neu einspielen.
+
+**Tailscale:** iOS erlaubt nur ein VPN gleichzeitig. Ist die Tailscale-App verbunden, kann SideStore
+nicht auffrischen. Mehr dazu in Schritt 8.
+
+### 7.4 Auf dem iPad
+
+Es ist dieselbe IPA. Richte SideStore auf dem iPad genauso ein wie auf dem iPhone, Schritt 7.1 mit
+dem iPad am Kabel. Danach installierst du dort `Trainer.ipa`. Die App erkennt das iPad und zeigt
+ein eigenes Layout. Fahrten und Einstellungen liegen pro Gerät, iPhone und iPad teilen sie nicht.
 
 ### Updates
 
