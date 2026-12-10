@@ -18,6 +18,9 @@ enum ScreenshotMode {
     #if canImport(UIKit)
     static func applyOrientation() {
         guard let o = orientation, o != "none" else { return }
+        // Auf dem iPad dreht das Skript das Simulatorfenster; eine Anfrage aus der App
+        // lehnt iPadOS ab und stört dabei ein offenes Blatt.
+        if UIDevice.current.userInterfaceIdiom == .pad { return }
         let mask: UIInterfaceOrientationMask = o == "landscape" ? .landscapeRight : .portrait
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
             scene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()

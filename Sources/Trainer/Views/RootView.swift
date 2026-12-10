@@ -66,8 +66,10 @@ struct RootView: View {
                 // Erst drehen, wenn das Fenster steht (sofort nach dem Start lehnt iOS ab)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { ScreenshotMode.applyOrientation() }
                 model.prepareScreenshots()
+                // Blätter erst nach dem Drehen öffnen, sonst gehen sie dabei verloren
+                let sheetDelay: Double = (ScreenshotMode.orientation ?? "none") == "none" ? 1 : 3.5
                 if let name = ScreenshotMode.sheet, let s = Sheet(rawValue: name) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sheet = s }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + sheetDelay) { sheet = s }
                 }
                 if ScreenshotMode.sheet == "finish" {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) {

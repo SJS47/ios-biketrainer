@@ -209,6 +209,10 @@ und SideStore meldet, dass keine App-IDs mehr frei sind, musst du ein paar Tage 
 
 **4. Live-Aktivität prüfen:** In den iOS-Einstellungen → Trainer → **Live-Aktivitäten** muss an sein.
 
+**Auf dem iPad:** Es ist dieselbe IPA. Richte SideStore auf dem iPad genauso ein wie auf dem iPhone
+und installiere dort `Trainer.ipa`. Die App erkennt das iPad und zeigt ein eigenes Layout.
+Fahrten und Einstellungen liegen pro Gerät, iPhone und iPad teilen sie nicht.
+
 ### Updates
 
 Wenn ich etwas ändere, liegt die neue IPA nach ein paar Minuten bei GitHub unter Actions
@@ -258,6 +262,7 @@ Danach verbinden sich alle drei beim Öffnen der App von selbst.
 | **Hintergrund** | Die Aufzeichnung läuft weiter, wenn das iPhone gesperrt ist oder du die App wechselst. |
 | **Live-Aktivität** | Watt, Gang, Puls, Zeit und Zonenfarbe auf dem Sperrbildschirm und in der Dynamic Island. |
 | **Cockpit** | Der Hintergrund leuchtet in der Farbe deiner Leistungszone oder Pulszone. Im Querformat gibt es ein eigenes Layout. |
+| **iPad** | Eigenes Layout ohne Scrollen. Im Querformat links Leistung und Kennzahlen, in der Mitte große Diagramme, rechts Gang und Steuerung. Im Hochformat Leistung und Gang oben, Diagramme darunter. |
 | **Schaltgefühl** | Animierte Kassette. Hoch und runter fühlen sich unterschiedlich an, am Anschlag gibt es einen Doppel-Ruck. Klick-Ton optional. |
 | **Sprach-Coach** | Zwischenstände, Pulszone, Runden, Auto-Pause und Rekorde werden angesagt. Abschalten über das Lautsprecher-Symbol im Cockpit. |
 | **Warnton** | Kommt auch bei Stumm-Schalter und gesperrtem iPhone. Musik wird kurz leiser. |
@@ -276,9 +281,14 @@ Danach verbinden sich alle drei beim Öffnen der App von selbst.
   ohne Fehler.
 - **Kompilieren:** Die ganze App einschließlich Live-Aktivität baut bei jeder Änderung auf einem
   Mac bei GitHub mit Xcode 26.3 ohne Fehler, mit xtool wie unter Windows.
-- **Simulator:** Auf einem iPhone 17 Pro mit iOS 26.2 startet die App im Demo-Modus. Auf
-  Bildschirmfotos geprüft sind Cockpit, Diagramme, Fahrten, Statistik, Geräte, Einstellungen,
-  Pulszone und die Live-Aktivität in der Dynamic Island. Die Fotos liegen im Branch `ergebnisse`.
+- **Simulator:** Auf einem iPhone 17 Pro und einem iPad Pro 13 Zoll mit iOS 26.2 startet die
+  App im Demo-Modus. Auf Bildschirmfotos geprüft sind:
+  - Cockpit im Hoch- und Querformat
+  - Diagramme, Fahrten, Statistik, Geräte, Einstellungen und Pulszone
+  - die Live-Aktivität in der Dynamic Island
+  - das iPad-Layout im Hoch- und Querformat
+
+  Die Fotos liegen im Branch `ergebnisse`.
 
 **Nicht getestet,** weil der Simulator es nicht kann oder dein Pi dafür nötig ist:
 - **Bluetooth:** D100, Zwift Click und der Puls der Garmin-Uhr über CoreBluetooth.
