@@ -183,8 +183,8 @@ cp xtool/Trainer.ipa /mnt/c/Users/DEINNAME/Desktop/
 ```
 
 > **Wenn Fehler kommen:** Schick mir die **komplette Ausgabe ab der ersten Zeile mit `error:`**.
-> Ich konnte die App nicht selbst kompilieren, deshalb rechne ich beim ersten Mal mit ein paar
-> Fehlermeldungen. Die behebe ich dann und schicke dir geänderte Dateien.
+> Bei GitHub baut die App ohne Fehler, allerdings mit Xcode 26.3. Mit Xcode 27.1 bei dir kann
+> trotzdem eine Meldung kommen. Die behebe ich dann und schicke dir geänderte Dateien.
 
 ---
 
