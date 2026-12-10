@@ -63,6 +63,7 @@ struct RootView: View {
             }
             .onAppear {
                 guard ScreenshotMode.isOn else { return }
+                ScreenshotMode.applyOrientation()
                 model.prepareScreenshots()
                 if let name = ScreenshotMode.sheet, let s = Sheet(rawValue: name) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sheet = s }

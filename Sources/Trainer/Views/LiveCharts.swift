@@ -5,6 +5,8 @@ import TrainerShared
 /// Live-Diagramme im Cockpit: Leistung, Steigung, Puls.
 struct LiveCharts: View {
     @EnvironmentObject var model: AppModel
+    /// Diagramme füllen den verfügbaren Platz (iPad)
+    var flexible = false
 
     var body: some View {
         let src = model.chartSamples
@@ -34,16 +36,17 @@ struct LiveCharts: View {
                 }
                 header("Leistung", value: model.displayPower.map { "\($0) W" } ?? "–", extra: avg > 0 ? "Ø \(F.n(avg)) W" : nil)
                 MiniChart(kind: .power, points: shift(chartPoints(p.values, step: p.step), offset), span: span, average: avg, relativeToEnd: win > 0)
-                    .frame(height: 120)
+                    .frame(minHeight: flexible ? 160 : 120, maxHeight: flexible ? .infinity : 120)
                 header("Steigung", value: model.mode == .erg ? "ERG" : "\(F.n(model.slope, 1)) %", extra: nil)
                 MiniChart(kind: .slope, points: shift(chartPoints(s.values, step: p.step), offset), span: span, relativeToEnd: win > 0)
-                    .frame(height: 70)
+                    .frame(minHeight: flexible ? 90 : 70, maxHeight: flexible ? 200 : 70)
                 if !hrPoints.isEmpty || model.hrBand != nil {
                     header("Puls", value: model.heartRate.map { "\($0) bpm" } ?? "–", extra: nil)
                     MiniChart(kind: .hr, points: hrPoints, span: span, band: model.hrBand, relativeToEnd: win > 0)
-                        .frame(height: 90)
+                        .frame(minHeight: flexible ? 110 : 90, maxHeight: flexible ? 260 : 90)
                 }
             }
+            .frame(maxHeight: flexible ? .infinity : nil, alignment: .top)
         }
     }
 

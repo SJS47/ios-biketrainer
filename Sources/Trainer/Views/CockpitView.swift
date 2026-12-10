@@ -7,15 +7,75 @@ struct CockpitView: View {
     @Binding var sheet: Sheet?
     @Binding var confirmFinish: Bool
     @Environment(\.verticalSizeClass) private var vSize
+    @Environment(\.horizontalSizeClass) private var hSize
 
     var body: some View {
         ZStack {
             GlowBackground(zone: model.glowZone, flash: model.zoneFlash)
-            if vSize == .compact {
+            if hSize == .regular && vSize == .regular {
+                tablet
+            } else if vSize == .compact {
                 landscape
             } else {
                 portrait
             }
+        }
+    }
+
+    // MARK: iPad (alles auf einen Blick, ohne Scrollen)
+
+    private var tablet: some View {
+        GeometryReader { geo in
+            let wide = geo.size.width > geo.size.height
+            VStack(spacing: 16) {
+                TopBar(sheet: $sheet)
+                if wide {
+                    HStack(alignment: .top, spacing: 16) {
+                        VStack(spacing: 14) {
+                            StatusBanner(sheet: $sheet)
+                            ZoneBar(sheet: $sheet)
+                            PowerHero(size: .large)
+                            MetricsGrid(columns: 2, large: true)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(width: geo.size.width * 0.30)
+                        LiveCharts(flexible: true)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        VStack(spacing: 14) {
+                            GearPanel()
+                            TerrainControl()
+                            Spacer(minLength: 0)
+                            RideControls(confirmFinish: $confirmFinish, stacked: true)
+                        }
+                        .frame(width: geo.size.width * 0.27)
+                    }
+                    .frame(maxHeight: .infinity)
+                } else {
+                    StatusBanner(sheet: $sheet)
+                    HStack(alignment: .top, spacing: 16) {
+                        VStack(spacing: 12) {
+                            ZoneBar(sheet: $sheet)
+                            PowerHero(size: .large)
+                        }
+                        .frame(maxWidth: .infinity)
+                        GearPanel()
+                            .frame(maxWidth: .infinity)
+                    }
+                    MetricsGrid(columns: 6, large: true)
+                    HStack(alignment: .top, spacing: 16) {
+                        LiveCharts(flexible: true)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .frame(maxHeight: .infinity)
+                    HStack(spacing: 16) {
+                        TerrainControl()
+                            .frame(maxWidth: 420)
+                        RideControls(confirmFinish: $confirmFinish)
+                    }
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
         }
     }
 
@@ -66,7 +126,7 @@ struct CockpitView: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(spacing: 10) {
                     StatusBanner(sheet: $sheet)
-                    PowerHero(compact: true)
+                    PowerHero(size: .compact)
                     MetricsGrid(columns: 3)
                     ZoneBar(sheet: $sheet)
                 }
@@ -241,22 +301,27 @@ struct ZoneBar: View {
 // MARK: - Große Leistungsanzeige
 
 struct PowerHero: View {
+    enum Size { case compact, regular, large }
+
     @EnvironmentObject var model: AppModel
-    var compact = false
+    var size: Size = .regular
+
+    private var numberSize: CGFloat { size == .compact ? 76 : size == .large ? 150 : 112 }
+    private var unitSize: CGFloat { size == .compact ? 22 : size == .large ? 38 : 30 }
 
     var body: some View {
         let zone = model.glowZone
         VStack(spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(model.displayPower.map(String.init) ?? "–")
-                    .font(.system(size: compact ? 76 : 112, weight: .bold, design: .rounded))
+                    .font(.system(size: numberSize, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(.snappy(duration: 0.25), value: model.displayPower)
                     .foregroundStyle(Theme.text)
                     .shadow(color: Theme.zone(zone).opacity(zone == 0 ? 0 : 0.55), radius: 18)
                 Text("W")
-                    .font(.system(size: compact ? 22 : 30, weight: .semibold, design: .rounded))
+                    .font(.system(size: unitSize, weight: .semibold, design: .rounded))
                     .foregroundStyle(Theme.muted)
             }
             HStack(spacing: 8) {
@@ -274,7 +339,7 @@ struct PowerHero: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, compact ? 2 : 6)
+        .padding(.vertical, size == .compact ? 2 : 6)
     }
 
     private var targetText: String {
@@ -293,16 +358,17 @@ struct PowerHero: View {
 struct MetricsGrid: View {
     @EnvironmentObject var model: AppModel
     var columns = 3
+    var large = false
 
     var body: some View {
         let hrTint: Color = model.zoneState == .high ? Theme.warn : model.zoneState == .low ? Theme.c2 : model.zoneState == .ok ? Theme.ok : Theme.text
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
-            MetricTile(label: "Tempo", value: model.liveFresh ? F.n(model.virtualSpeed * 3.6, 1) : "–", unit: "km/h")
-            MetricTile(label: "Trittfrequenz", value: model.cadence.map(String.init) ?? "–", unit: "U/min")
-            MetricTile(label: "Puls", value: model.heartRate.map(String.init) ?? "–", unit: "bpm", tint: hrTint)
-            MetricTile(label: "Strecke", value: F.n(model.distanceM / 1000, 2), unit: "km")
-            MetricTile(label: "Höhenmeter", value: F.n(model.ascent), unit: "m")
-            MetricTile(label: "Kalorienverbrauch", value: F.n(model.kcal), unit: "kcal")
+            MetricTile(label: "Tempo", value: model.liveFresh ? F.n(model.virtualSpeed * 3.6, 1) : "–", unit: "km/h", large: large)
+            MetricTile(label: "Trittfrequenz", value: model.cadence.map(String.init) ?? "–", unit: "U/min", large: large)
+            MetricTile(label: "Puls", value: model.heartRate.map(String.init) ?? "–", unit: "bpm", tint: hrTint, large: large)
+            MetricTile(label: "Strecke", value: F.n(model.distanceM / 1000, 2), unit: "km", large: large)
+            MetricTile(label: "Höhenmeter", value: F.n(model.ascent), unit: "m", large: large)
+            MetricTile(label: "Kalorienverbrauch", value: F.n(model.kcal), unit: "kcal", large: large)
         }
     }
 }
@@ -459,19 +525,22 @@ struct TerrainControl: View {
 struct RideControls: View {
     @EnvironmentObject var model: AppModel
     @Binding var confirmFinish: Bool
+    /// Untereinander statt nebeneinander (schmale Spalte auf dem iPad)
+    var stacked = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
             let title: String = model.ride == nil ? "Fahrt starten" : (model.ride?.paused == true ? "Weiterfahren" : "Pause")
             let symbol: String = model.recording ? "pause.fill" : "play.fill"
             BigButton(title: title, symbol: symbol, prominent: !model.recording) { model.startOrPause() }
             if model.recording {
                 BigButton(title: "Runde", symbol: "flag.checkered") { model.lap() }
-                    .frame(maxWidth: 120)
+                    .frame(maxWidth: stacked ? .infinity : 120)
             }
             if model.ride != nil {
                 BigButton(title: "Ende", symbol: "stop.fill") { confirmFinish = true }
-                    .frame(maxWidth: 110)
+                    .frame(maxWidth: stacked ? .infinity : 110)
             }
         }
     }

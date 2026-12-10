@@ -1,5 +1,8 @@
 import Foundation
 import TrainerCore
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Vorführmodus für automatische Bildschirmfotos im Simulator.
 /// Wird nur mit dem Startargument `-screenshots YES` aktiv, im normalen Betrieb nie.
@@ -9,6 +12,20 @@ enum ScreenshotMode {
     static var sheet: String? { UserDefaults.standard.string(forKey: "sheet") }
     /// `charts` scrollt im Cockpit zu den Diagrammen
     static var scroll: String? { UserDefaults.standard.string(forKey: "scroll") }
+    /// `landscape` dreht die App ins Querformat (der Simulator kann das per Befehl nicht)
+    static var orientation: String? { UserDefaults.standard.string(forKey: "orientation") }
+
+    #if canImport(UIKit)
+    static func applyOrientation() {
+        guard let o = orientation, o != "none" else { return }
+        let mask: UIInterfaceOrientationMask = o == "landscape" ? .landscapeRight : .portrait
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { error in
+                log("Vorführmodus: Drehen nicht möglich (\(error.localizedDescription))")
+            }
+        }
+    }
+    #endif
 }
 
 /// Wiederholbarer Zufall, damit die Beispieldaten bei jedem Lauf gleich aussehen.

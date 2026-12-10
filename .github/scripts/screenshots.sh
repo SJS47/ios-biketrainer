@@ -1,10 +1,12 @@
 #!/bin/bash
-# Startet die App im iPhone-Simulator im Vorführmodus und macht Bildschirmfotos.
+# Startet die App im iPhone- und iPad-Simulator im Vorführmodus und macht Bildschirmfotos.
 set -euo pipefail
 mkdir -p screenshots logs
 
-UDID=$(xcrun simctl list devices available -j | python3 -c '
+pick() { # Muster für den Gerätenamen, z. B. "iPhone \\d+ Pro" oder "iPad Pro 13-inch.*"
+  xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
+pattern = sys.argv[1]
 devices = json.load(sys.stdin)["devices"]
 best = None
 for runtime, items in devices.items():
@@ -13,16 +15,18 @@ for runtime, items in devices.items():
         continue
     version = (int(m.group(1)), int(m.group(2)))
     for d in items:
-        n = re.fullmatch(r"iPhone (\d+) Pro", d["name"])
-        if n:
-            key = (version, int(n.group(1)))
+        if re.fullmatch(pattern, d["name"]):
+            key = (version, d["name"])
             if best is None or key > best[0]:
                 best = (key, d["udid"], d["name"], runtime)
 if best is None:
-    sys.exit("Kein passender iPhone-Simulator gefunden")
+    sys.exit("Kein Simulator für " + pattern)
 print(best[1])
 print("Simulator:", best[2], best[3], file=sys.stderr)
-')
+' "$1"
+}
+
+UDID=$(pick 'iPhone \d+ Pro')
 echo "UDID: $UDID"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
@@ -44,24 +48,25 @@ CRASHED=0
 
 running() {
   local list
-  list=$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null || true)
+  list=$(xcrun simctl spawn "$DEV" launchctl list 2>/dev/null || true)
   echo "$list" | grep -i "$BUNDLE" >> logs/prozesse.txt || true
   [[ "$list" == *"$BUNDLE"* ]]
 }
 
-shot() { # name, sheet, scroll, wartezeit
-  local name=$1 sheet=$2 scroll=$3 wait=$4
-  xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+DEV=$UDID
+shot() { # name, sheet, scroll, wartezeit, ausrichtung
+  local name=$1 sheet=$2 scroll=$3 wait=$4 orient=${5:-none}
+  xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null || true
   sleep 1
   xcrun simctl launch --stdout="$PWD/logs/app-$name.log" --stderr="$PWD/logs/app-$name.log" \
-    "$UDID" "$BUNDLE" -screenshots YES -sheet "$sheet" -scroll "$scroll"
+    "$DEV" "$BUNDLE" -screenshots YES -sheet "$sheet" -scroll "$scroll" -orientation "$orient"
   # Warten, bis die App wirklich bereit ist (der Simulator startet sie unterschiedlich schnell)
   for _ in $(seq 1 90); do
     grep -q "Vorführmodus: Beispieldaten geladen" "logs/app-$name.log" 2>/dev/null && break
     sleep 1
   done
   sleep "$wait"
-  xcrun simctl io "$UDID" screenshot "screenshots/$name.png"
+  xcrun simctl io "$DEV" screenshot "screenshots/$name.png"
   if running; then
     echo "- $name: läuft" | tee -a "$SUMMARY" logs/zusammenfassung.txt
   else
@@ -85,6 +90,20 @@ shot 07-geraete devices none 6
 shot 08-einstellungen settings none 6
 shot 09-pulszone zone none 6
 shot 10-protokoll log none 6
+shot 11-iphone-quer none none 12 landscape
+
+# iPad: dieselbe App, eigenes Layout
+xcrun simctl shutdown "$UDID" || true
+IPAD=$(pick 'iPad Pro 13-inch.*' 2>/dev/null || pick 'iPad Pro.*' 2>/dev/null || pick 'iPad Air.*')
+xcrun simctl boot "$IPAD" || true
+xcrun simctl bootstatus "$IPAD" -b
+xcrun simctl install "$IPAD" "$APP"
+xcrun simctl status_bar "$IPAD" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+xcrun simctl privacy "$IPAD" grant all "$BUNDLE" || true
+DEV=$IPAD
+shot 12-ipad-hoch none none 15
+shot 13-ipad-quer none none 15 landscape
+shot 14-ipad-statistik stats none 8 landscape
 
 # Absturzberichte einsammeln
 find ~/Library/Logs/DiagnosticReports -newer "$APP/Info.plist" \( -name "Trainer*" -o -name "*.ips" \) \
