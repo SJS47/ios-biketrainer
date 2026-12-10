@@ -1,7 +1,7 @@
 # Trainer als iPhone-App: bauen und installieren (Windows)
 
 Diese Anleitung führt dich vom Windows-PC bis zur fertigen App auf dem iPhone.
-Gebaut wird mit **xtool** in WSL, installiert und dauerhaft gehalten mit **SideStore**.
+Gebaut wird mit **xtool** in WSL, installiert und dauerhaft gehalten mit **AltStore**.
 
 Rechne für das erste Mal mit gut einer Stunde, das meiste ist Warten auf Downloads.
 Danach dauert ein neuer Build ein paar Minuten.
@@ -18,7 +18,7 @@ Windows nutzen würdest. Die fertige IPA kannst du direkt herunterladen und **Sc
 2. Den obersten Lauf **„Build und Test“** mit grünem Haken antippen.
 3. Ganz unten unter **Artifacts** auf **Trainer-IPA** tippen. Das lädt eine ZIP.
 4. Die ZIP in der Dateien-App antippen, dann entpackt sie sich zu `Trainer.ipa`.
-5. Weiter mit **Schritt 7**: erst SideStore einrichten (7.1), dann den Trainer installieren (7.2).
+5. Weiter mit **Schritt 7**: erst AltStore einrichten (7.1), dann den Trainer installieren (7.2).
 
 Die Artefakte bleiben 30 Tage erhalten. Danach unter Actions → „Build und Test“ →
 **Run workflow** einen neuen Lauf starten.
@@ -31,9 +31,9 @@ Die Schritte 1 bis 6 brauchst du nur, wenn du lieber selbst auf dem PC baust.
 
 - **Windows 10 oder 11** mit Administratorrechten
 - **Rund 40 GB freien Speicher**: Xcode allein ist etwa 3 GB groß, entpackt deutlich mehr
-- **Eine Apple-ID für xtool**: Am besten nimmst du dieselbe Zweit-Apple-ID wie für SideStore.
+- **Eine Apple-ID für xtool**: Am besten nimmst du dieselbe Zweit-Apple-ID wie für AltStore.
   xtool meldet sich mit Benutzername und Passwort über inoffizielle Apple-Schnittstellen an.
-- **SideStore auf dem iPhone.** Wie du es einrichtest, steht in Schritt 7.1.
+- **AltStore auf dem iPhone.** Wie du es einrichtest, steht in Schritt 7.1.
 - **Den Ordner `TrainerApp`** aus der ZIP
 
 Die Versionen in dieser Anleitung passen zu **xtool 1.24.0**, der aktuellen stabilen Version.
@@ -187,53 +187,53 @@ cp xtool/Trainer.ipa /mnt/c/Users/DEINNAME/Desktop/
 
 ---
 
-## 7. Mit SideStore aufs iPhone
+## 7. Mit AltStore aufs iPhone
 
 Mit einer kostenlosen Apple-ID läuft eine selbst installierte App 7 Tage, dann muss sie neu
-signiert werden. Das übernimmt **SideStore** direkt auf dem iPhone. Den PC brauchst du nur einmal
-zum Einrichten.
+signiert werden. Das übernimmt **AltStore Classic** zusammen mit **AltServer** auf deinem PC:
+Sobald iPhone und PC im selben WLAN sind und AltServer läuft, frischt AltStore die Apps auf.
 
-### 7.1 SideStore einrichten (einmalig, etwa 20 Minuten)
+> **Warum nicht SideStore?** SideStore braucht auf dem iPhone die App LocalDevVPN. Apple hat
+> LocalDevVPN am 10. Dezember 2026 aus dem App Store genommen, und die AltStore-PAL-Quelle dafür
+> geht auch nicht mehr. Für die stabile SideStore-Version gibt es noch keinen offiziellen Ersatz.
+> AltStore Classic braucht kein VPN, dafür den PC mit AltServer.
+
+### 7.1 AltStore einrichten (einmalig, etwa 20 Minuten)
 
 **Vorher:**
-- iPhone mit Code-Sperre und iOS 15 oder neuer
+- iPhone mit Code-Sperre
 - USB-Kabel
-- WLAN. Mit mobilen Daten klappt es nicht.
+- iPhone und PC im selben WLAN
 - Eine Apple-ID mit Zwei-Faktor-Anmeldung. Am besten die Zweit-Apple-ID, die du auch für xtool
   nimmst. Sie muss nicht die Apple-ID des iPhones sein.
 
-**Auf dem iPhone:**
-1. **LocalDevVPN** aus dem App Store laden, öffnen und **Connect** tippen.
-   Bei der Frage nach VPN-Konfigurationen **Erlauben** tippen und den Code eingeben.
-
 **Auf dem PC:**
-2. **iTunes** installieren, am besten direkt von <https://www.apple.com/itunes/> (Windows 64 Bit).
-   iTunes bringt den Treiber mit, über den der PC das iPhone erkennt.
-   Klappt das nicht, geht auch die Microsoft-Store-Version oder die App „Apple Geräte“.
-3. **iloader** installieren: <https://github.com/nab138/iloader/releases/latest> öffnen,
-   `iloader-windows-x64.msi` herunterladen und ausführen. Lade iloader nur von dieser Seite.
-4. Das iPhone per Kabel anschließen. Auf dem iPhone **Vertrauen** tippen und den Code eingeben.
-5. **iloader** öffnen. Oben rechts in der Geräteliste **Refresh** klicken, bis dein iPhone erscheint.
-6. Oben links mit der Apple-ID anmelden. Achte auf Groß- und Kleinschreibung.
-   - Auf dem iPhone erscheint eine Anmeldeanfrage von einem **MacBook Pro**. Das ist richtig so,
-     iloader gibt sich als Mac aus. **Erlauben** tippen.
-   - Den Bestätigungscode in iloader eingeben und **Submit** klicken.
-7. Dein iPhone oben rechts anklicken und auf dem iPhone noch einmal **Vertrauen** bestätigen.
-8. Wird der Gerätename blau, **SideStore (Stable)** klicken.
-   Warten, bis **„SideStore Installed!“** erscheint.
+1. **iTunes** aus dem Microsoft Store installieren. iCloud brauchst du nicht.
+2. **AltServer** laden: <https://cdn.altstore.io/file/altstore/altinstaller.zip>
+   (das ist der Windows-Download von altstore.io). Die ZIP entpacken und `Setup.exe` ausführen.
+3. Im Startmenü „AltServer“ suchen → Rechtsklick → **Als Administrator ausführen**.
+   Fragt Windows nach dem Netzwerkzugriff, **private Netzwerke** erlauben.
+   AltServer erscheint als Symbol unten rechts in der Taskleiste (eventuell hinter dem Pfeil ^).
+4. Das iPhone per Kabel anschließen und entsperren. Auf dem iPhone **Vertrauen** tippen und den
+   Code eingeben.
+5. **iTunes** öffnen und mit deiner Apple-ID anmelden.
+6. In iTunes oben links auf das **iPhone-Symbol** klicken → **Übersicht** → ganz unten
+   **„Mit diesem iPhone über WLAN synchronisieren“** anhaken → **Anwenden**.
+   Das braucht AltServer, um das iPhone später ohne Kabel zu finden.
+7. Auf das **AltServer-Symbol** in der Taskleiste klicken → **Install AltStore** → dein iPhone.
+8. Apple-ID und Passwort eingeben. Sie gehen nur an Apple. Warten, bis AltServer meldet, dass
+   AltStore installiert ist. Erscheint AltStore nicht auf dem Home-Bildschirm, das iPhone neu starten.
 
-**Wieder auf dem iPhone:**
+**Auf dem iPhone:**
 9. **Einstellungen → Allgemein → VPN und Geräteverwaltung** öffnen.
-   Unter „Entwickler-App“ deine Apple-ID antippen → **Vertrauen** → **Erlauben**.
+   Deine Apple-ID antippen → **Vertrauen** → noch einmal **Vertrauen**.
 10. **Einstellungen → Datenschutz & Sicherheit → Entwicklermodus** (ganz unten) einschalten und
     **Neustart** tippen. Nach dem Neustart **Aktivieren** tippen und den Code eingeben.
-11. **LocalDevVPN** öffnen und **Connect** tippen.
-12. **SideStore** öffnen. Lokales Netzwerk und Mitteilungen erlauben.
-13. In SideStore mit **derselben Apple-ID wie in iloader** anmelden. Falls es nicht von selbst
-    fragt: unten **Settings** → **Sign in with Apple ID**.
-14. Unten **My Apps** öffnen und neben SideStore auf den Zähler **7 DAYS** tippen.
-    Fragt SideStore nach dem Zertifikat, mit **Yes** bzw. **Refresh Now** bestätigen.
-    SideStore schließt sich kurz und ist nach ein paar Sekunden wieder da. Fertig.
+11. **AltStore** öffnen. Unter **Settings** mit **derselben Apple-ID** anmelden, falls es nicht von
+    selbst fragt. Dort auch **Background Refresh** einschalten.
+
+**AltServer muss laufen,** wenn AltStore installieren oder auffrischen soll. Nach jedem Neustart
+des PCs startest du es wieder über das Startmenü als Administrator.
 
 ### 7.2 Den Trainer installieren
 
@@ -243,21 +243,20 @@ dann liegt dort `Trainer.ipa`.
 
 Baust du selbst am PC, bring die IPA über iCloud Drive, OneDrive oder per E-Mail aufs iPhone.
 
-**2. Installieren:**
-1. **LocalDevVPN** öffnen und **Connect** tippen.
-2. **SideStore → My Apps → +** oben links → `Trainer.ipa` auswählen.
-3. SideStore fragt nach den **App-Erweiterungen**. Der Trainer hat eine, die Live-Aktivität.
-   Wähle **Keep App Extensions (Register App ID for Each Extension)**.
-   - **Use Main Profile** spart eine App-ID. Ob die Live-Aktivität damit läuft, konnte ich nicht testen.
-   - **Remove App Extensions** installiert die App ohne Live-Aktivität. Alles andere geht trotzdem.
+**2. Installieren.** Der PC muss an sein und AltServer laufen, das iPhone im selben WLAN:
+1. **AltStore → My Apps → +** oben links → `Trainer.ipa` auswählen.
+2. AltStore fragt nach den **App-Erweiterungen**. Der Trainer hat eine, die Live-Aktivität.
+   Wähle **Keep App Extensions** (behalten). Mit **Remove App Extensions** fehlt nur die
+   Live-Aktivität, alles andere geht trotzdem.
+
+Findet AltStore den PC nicht („Could not find AltServer“), steck das iPhone per Kabel an.
 
 **Wie viel Platz du hast:** Mit der kostenlosen Apple-ID sind pro Gerät höchstens **3 Apps** aktiv.
-SideStore zählt mit, der Trainer auch, bleibt noch eine. LocalDevVPN zählt nicht, es kommt aus dem
-App Store.
+AltStore zählt mit, der Trainer auch, bleibt noch eine.
 
 Außerdem gibt es nur **10 neue App-IDs pro Woche**. Der Trainer braucht beim ersten Installieren 2,
 eine für die App und eine für die Live-Aktivität. Updates derselben App brauchen normalerweise keine
-neuen. Meldet SideStore trotzdem, dass keine App-IDs mehr frei sind, musst du ein paar Tage warten.
+neuen. Meldet AltStore trotzdem, dass keine App-IDs mehr frei sind, musst du ein paar Tage warten.
 
 **3. Beim ersten Start fragt die App nach:**
 - **Bluetooth:** erlauben, sonst findet sie keine Geräte.
@@ -267,32 +266,28 @@ neuen. Meldet SideStore trotzdem, dass keine App-IDs mehr frei sind, musst du ei
 
 ### 7.3 Alle 7 Tage auffrischen
 
-Neben jeder App zeigt SideStore unter **My Apps**, wie viele Tage sie noch läuft.
-- SideStore frischt im Hintergrund selbst auf, wenn LocalDevVPN verbunden ist und das iPhone im WLAN ist.
-- Sicherer ist es, alle paar Tage SideStore zu öffnen, LocalDevVPN zu verbinden und **Refresh All**
-  zu tippen.
+Neben jeder App zeigt AltStore unter **My Apps**, wie viele Tage sie noch läuft.
+- AltStore frischt im Hintergrund selbst auf, wenn das iPhone im selben WLAN ist wie der PC mit
+  laufendem AltServer. Der PC muss also mindestens einmal in der Woche an sein.
+- Von Hand: bei laufendem AltServer AltStore öffnen und unter **My Apps** auf **Refresh All** tippen.
 - Ist eine App abgelaufen, startet sie nicht mehr. Deine Fahrten bleiben erhalten, nach dem
   Auffrischen geht sie wieder.
-- **Lass SideStore selbst nie ablaufen.** Dann brauchst du wieder den PC und musst es mit iloader
-  neu installieren.
-- Nach einem iOS-Update kann die Kopplung mit dem PC ungültig werden. Meldet SideStore dann
-  Fehler beim Auffrischen, schließ das iPhone an und lass iloader die Kopplungsdatei
-  (*pairing file*) neu einspielen.
+- Ist **AltStore selbst** abgelaufen: iPhone an den PC, AltServer-Symbol → **Install AltStore**.
+  AltStore vorher **nicht löschen**, dann bleibt alles erhalten.
 
-**Tailscale:** iOS erlaubt nur ein VPN gleichzeitig. Ist die Tailscale-App verbunden, kann SideStore
-nicht auffrischen. Mehr dazu in Schritt 8.
+Ein VPN brauchst du dafür nicht. Die Tailscale-App stört also nicht.
 
 ### 7.4 Auf dem iPad
 
-Es ist dieselbe IPA. Richte SideStore auf dem iPad genauso ein wie auf dem iPhone, Schritt 7.1 mit
-dem iPad am Kabel. Danach installierst du dort `Trainer.ipa`. Die App erkennt das iPad und zeigt
-ein eigenes Layout. Fahrten und Einstellungen liegen pro Gerät, iPhone und iPad teilen sie nicht.
+Es ist dieselbe IPA. Richte AltStore auf dem iPad genauso ein wie auf dem iPhone, mit derselben
+Apple-ID und demselben PC. Danach installierst du dort `Trainer.ipa`. Die App erkennt das iPad und
+zeigt ein eigenes Layout. Fahrten und Einstellungen liegen pro Gerät, iPhone und iPad teilen sie nicht.
 
 ### Updates
 
 Wenn ich etwas ändere, liegt die neue IPA nach ein paar Minuten bei GitHub unter Actions
 (siehe Abkürzung oben). Baust du selbst: Dateien aktualisieren, `xtool dev build --ipa`
-ausführen. In beiden Fällen installierst du die neue IPA in SideStore genauso wie beim ersten Mal.
+ausführen. In beiden Fällen installierst du die neue IPA in AltStore genauso wie beim ersten Mal.
 
 Die App bleibt dabei dieselbe, deine Fahrten und Einstellungen bleiben erhalten.
 **Löschst du die App, sind die gespeicherten Fahrten auf dem iPhone weg.** In Garmin Connect
@@ -307,8 +302,6 @@ bleiben sie natürlich.
 - **Adresse:** deine Home-Assistant-Adresse mit `https://`, z. B. `https://dein-pi.tailXXXX.ts.net`.
   - Läuft dort **Tailscale Funnel**, geht der Upload überall, auch ohne Tailscale auf dem iPhone.
   - Bei **Tailscale serve** (nur im Tailnet) muss die Tailscale-App auf dem iPhone verbunden sein.
-    iOS erlaubt aber nur ein VPN gleichzeitig. Solange Tailscale läuft, kann SideStore nicht
-    über LocalDevVPN auffrischen, und umgekehrt.
   - **Zu Hause** geht auch `http://homeassistant.local:8123`.
 - **Token:** derselbe langlebige Token wie in der Web-App. Er liegt nur im Schlüsselbund des iPhones.
 - **Verbindung testen** muss melden: „Alles bereit“.
@@ -370,7 +363,7 @@ Danach verbinden sich alle drei beim Öffnen der App von selbst.
   Der Simulator hat kein Bluetooth.
 - **Haptik, Warnton und Sprachansagen** auf dem echten iPhone
 - **Hintergrundbetrieb** bei gesperrtem iPhone und die Sperrbildschirm-Ansicht der Live-Aktivität
-- **SideStore:** ob die Signatur mit Live-Aktivität klappt
+- **AltStore:** ob die Signatur mit Live-Aktivität klappt
 - **Upload:** zu deinem Home Assistant
 
 Wenn etwas nicht geht, schick mir das **Bluetooth-Protokoll** (… → Bluetooth-Protokoll →

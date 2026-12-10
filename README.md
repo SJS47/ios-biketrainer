@@ -2,7 +2,7 @@
 
 Eigene Rollentrainer-App mit virtuellen Gängen, Zwift Click, Pulszonen, Live-Aktivität
 und Upload zu Garmin Connect über Home Assistant. Gebaut mit [xtool](https://github.com/xtool-org/xtool)
-als SwiftPM-Projekt, installiert über SideStore.
+als SwiftPM-Projekt, installiert über AltStore Classic.
 
 - **Anleitung:** [ANLEITUNG.md](ANLEITUNG.md)
 - **Fertige IPA:** Actions → letzter erfolgreicher Lauf → Artefakt `Trainer-IPA`
