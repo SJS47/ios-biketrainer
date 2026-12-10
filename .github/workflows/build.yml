@@ -1,0 +1,68 @@
+name: Build und Test
+
+on:
+  push:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  core-tests:
+    name: Kern-Tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests für FIT-Datei, Physik, Protokolle, Zonen
+        run: cd DevTests && swift test
+
+  ios:
+    name: iOS-App bauen und im Simulator starten
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Neuestes Xcode wählen
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_*.app | grep -v -i -E 'beta|rc' | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+          swift --version
+          xcrun simctl list runtimes
+
+      - name: xtool installieren
+        run: |
+          brew install xtool-org/tap/xtool
+          xtool --help | head -3
+
+      - name: IPA bauen (wie unter Windows mit xtool)
+        run: |
+          mkdir -p logs
+          xtool dev build --ipa 2>&1 | tee logs/build-ipa.log
+          ls -la xtool
+
+      - name: Im Simulator starten und Bildschirmfotos machen
+        run: bash .github/scripts/screenshots.sh
+
+      - name: IPA hochladen
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trainer-IPA
+          path: xtool/*.ipa
+          retention-days: 30
+
+      - name: Bildschirmfotos und Protokolle hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bildschirmfotos-und-Protokolle
+          path: |
+            screenshots/
+            logs/
+          retention-days: 30

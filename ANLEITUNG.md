@@ -1,0 +1,276 @@
+# Trainer als iPhone-App: bauen und installieren (Windows)
+
+Diese Anleitung führt dich vom Windows-PC bis zur fertigen App auf dem iPhone.
+Gebaut wird mit **xtool** in WSL, installiert und dauerhaft gehalten mit **SideStore**.
+
+Rechne für das erste Mal mit gut einer Stunde, das meiste ist Warten auf Downloads.
+Danach dauert ein neuer Build ein paar Minuten.
+
+---
+
+## Was du brauchst
+
+- **Windows 10 oder 11** mit Administratorrechten
+- **Rund 40 GB freien Speicher**: Xcode allein ist etwa 3 GB groß, entpackt deutlich mehr
+- **Eine Apple-ID für xtool**: Am besten nimmst du dieselbe Zweit-Apple-ID wie für SideStore.
+  xtool meldet sich mit Benutzername und Passwort über inoffizielle Apple-Schnittstellen an.
+- **SideStore auf dem iPhone**, schon eingerichtet. Das hast du laut deiner Recherche vor
+  (Ersteinrichtung z. B. mit iloader, Entwicklermodus an, LocalDevVPN).
+- **Den Ordner `TrainerApp`** aus der ZIP
+
+Die Versionen in dieser Anleitung passen zu **xtool 1.24.0**, der aktuellen stabilen Version.
+xtool verlangt dafür **Swift 6.4** und **Xcode 27.1**.
+
+---
+
+## 1. WSL mit Ubuntu einrichten
+
+1. **PowerShell als Administrator** öffnen: Startmenü → „PowerShell“ → Rechtsklick →
+   „Als Administrator ausführen“.
+2. Eingeben:
+
+   ```powershell
+   wsl --install -d Ubuntu-24.04
+   ```
+
+3. Den PC neu starten, wenn Windows danach fragt.
+4. Danach öffnet sich Ubuntu von selbst, sonst im Startmenü „Ubuntu 24.04“ starten.
+   Lege einen Benutzernamen und ein Passwort fest. Das Passwort brauchst du für `sudo`.
+
+**Ab hier laufen alle Befehle im Ubuntu-Fenster**, nicht in PowerShell.
+
+---
+
+## 2. Pakete und Swift 6.4 installieren
+
+**1. Pakete installieren.** Einmal kopieren und mit Enter ausführen:
+
+```bash
+sudo apt update
+sudo apt install -y binutils git gnupg2 libc6-dev libcurl4-openssl-dev libedit2 libgcc-13-dev \
+  libpython3-dev libsqlite3-0 libstdc++-13-dev libxml2-dev libncurses-dev libz3-dev pkg-config \
+  tzdata unzip zlib1g-dev usbmuxd libfuse2t64
+```
+
+**2. Swift herunterladen und entpacken** (etwa 1 GB):
+
+```bash
+cd ~
+curl -fLO https://download.swift.org/swift-6.4.1-release/ubuntu2404/swift-6.4.1-RELEASE/swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
+tar xzf swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
+rm swift-6.4.1-RELEASE-ubuntu24.04.tar.gz
+```
+
+**3. Swift dauerhaft in den Pfad legen:**
+
+```bash
+echo 'export PATH="$HOME/swift-6.4.1-RELEASE-ubuntu24.04/usr/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+**4. Prüfen:**
+
+```bash
+swift --version
+```
+
+Es muss `Swift version 6.4.1` erscheinen.
+
+> **Wenn der Download abbricht:** Den `curl`-Befehl mit `-C -` wiederholen, dann lädt er dort weiter:
+> `curl -fLO -C - https://download.swift.org/...` (dieselbe Adresse wie oben).
+
+---
+
+## 3. xtool installieren
+
+```bash
+curl -fL "https://github.com/xtool-org/xtool/releases/download/1.24.0/xtool-$(uname -m).AppImage" -o xtool
+chmod +x xtool
+sudo mv xtool /usr/local/bin/
+xtool --help
+```
+
+Es muss eine Übersicht mit `OVERVIEW: Cross-platform Xcode replacement` erscheinen.
+
+> **Fehlermeldung mit „FUSE“ oder „libfuse“:** `sudo apt install -y libfuse2t64` ausführen und
+> `xtool --help` wiederholen.
+
+---
+
+## 4. Xcode 27.1 herunterladen
+
+1. Diese Seite in deinem **Windows-Browser** öffnen und mit der Apple-ID anmelden:
+   <https://developer.apple.com/download/all/?q=Xcode>
+2. **Xcode 27.1** herunterladen. Die Datei heißt etwa `Xcode_27.1.xip`.
+   Mit `curl` geht das nicht, weil die Seite eine Anmeldung braucht.
+3. Die Datei nach Ubuntu kopieren. `DEINNAME` ersetzt du durch deinen Windows-Benutzernamen:
+
+   ```bash
+   cp /mnt/c/Users/DEINNAME/Downloads/Xcode_27.1.xip ~/
+   file ~/Xcode_27.1.xip
+   ```
+
+   Die zweite Zeile muss `xar archive` melden. Ist die Datei kaputt oder unvollständig, hängt
+   xtool im nächsten Schritt.
+
+---
+
+## 5. xtool einrichten
+
+```bash
+xtool setup
+```
+
+1. **Login mode:** `1` wählen (*Password*, für kostenlose Apple-IDs).
+2. **Anmelden:** Apple-ID, Passwort und den Zwei-Faktor-Code eingeben.
+3. **Path to Xcode.xip:** `~/Xcode_27.1.xip` eingeben.
+
+Das Entpacken dauert eine Weile, 10 bis 30 Minuten sind normal.
+
+Danach prüfen:
+
+```bash
+swift sdk list
+```
+
+Es muss `darwin` erscheinen.
+
+---
+
+## 6. Die App bauen
+
+**1. Projekt nach Ubuntu kopieren.** Die ZIP liegt z. B. in deinen Windows-Downloads:
+
+```bash
+cd ~
+cp /mnt/c/Users/DEINNAME/Downloads/Trainer-iOS.zip ~/
+unzip -o Trainer-iOS.zip
+cd TrainerApp
+```
+
+**2. IPA-Datei bauen:**
+
+```bash
+xtool dev build --ipa
+```
+
+- Der erste Build lädt nichts nach, dauert aber einige Minuten.
+- Am Ende steht `Wrote to …/xtool/Trainer.ipa`.
+
+**3. Die IPA nach Windows kopieren:**
+
+```bash
+cp xtool/Trainer.ipa /mnt/c/Users/DEINNAME/Desktop/
+```
+
+> **Wenn Fehler kommen:** Schick mir die **komplette Ausgabe ab der ersten Zeile mit `error:`**.
+> Ich konnte die App nicht selbst kompilieren, deshalb rechne ich beim ersten Mal mit ein paar
+> Fehlermeldungen. Die behebe ich dann und schicke dir geänderte Dateien.
+
+---
+
+## 7. Mit SideStore aufs iPhone
+
+**1. Die IPA aufs iPhone bringen.** Wähle einen Weg, Hauptsache sie landet in der Dateien-App:
+- über iCloud Drive (icloud.com im Browser → Drive → hochladen)
+- über OneDrive oder Google Drive
+- per E-Mail an dich selbst
+
+**2. Installieren:**
+1. Auf dem iPhone muss LocalDevVPN laufen. SideStore braucht es zum Installieren und Auffrischen.
+2. SideStore öffnen → **Meine Apps** → **+** oben links → `Trainer.ipa` auswählen.
+
+**Die App braucht 2 App-IDs**, eine für die App und eine für die Live-Aktivität.
+Mit der kostenlosen Apple-ID gehen höchstens 10 App-IDs pro Woche. Wenn du oft neu installierst
+und SideStore meldet, dass keine App-IDs mehr frei sind, musst du ein paar Tage warten.
+
+**3. Beim ersten Start fragt die App nach:**
+- **Bluetooth:** erlauben, sonst findet sie keine Geräte.
+- **Lokales Netzwerk:** erlauben, wenn du Home Assistant über die Heimnetz-Adresse nutzt.
+
+**4. Live-Aktivität prüfen:** In den iOS-Einstellungen → Trainer → **Live-Aktivitäten** muss an sein.
+
+### Updates
+
+Wenn ich dir neue Dateien schicke:
+
+1. Die Dateien in den Ordner kopieren.
+2. Wieder `xtool dev build --ipa` ausführen.
+3. Die neue IPA in SideStore genauso installieren.
+
+Die App bleibt dabei dieselbe, deine Fahrten und Einstellungen bleiben erhalten.
+**Löschst du die App, sind die gespeicherten Fahrten auf dem iPhone weg.** In Garmin Connect
+bleiben sie natürlich.
+
+---
+
+## 8. In der App einrichten
+
+**1. Home Assistant verbinden.** Unter … → Einstellungen → **Home Assistant und Garmin Connect**:
+
+- **Adresse:** deine Home-Assistant-Adresse mit `https://`, z. B. `https://dein-pi.tailXXXX.ts.net`.
+  - Läuft dort **Tailscale Funnel**, geht der Upload überall, auch ohne Tailscale auf dem iPhone.
+  - Bei **Tailscale serve** (nur im Tailnet) muss die Tailscale-App auf dem iPhone verbunden sein.
+    iOS erlaubt aber nur ein VPN gleichzeitig. Solange Tailscale läuft, kann SideStore nicht
+    über LocalDevVPN auffrischen, und umgekehrt.
+  - **Zu Hause** geht auch `http://homeassistant.local:8123`.
+- **Token:** derselbe langlebige Token wie in der Web-App. Er liegt nur im Schlüsselbund des iPhones.
+- **Verbindung testen** muss melden: „Alles bereit“.
+
+Auf dem Pi ändert sich nichts. Die App ruft denselben Dienst `pyscript.trainer_upload` auf wie die Web-App.
+
+**2. Fahrer und Rad prüfen.** Gewicht mit Rad, Kettenblatt (40) und Ritzel (Zwift Cog: 14) eintragen.
+
+**3. Geräte verbinden.** Im Cockpit oben links auf das **Antennen-Symbol** tippen:
+- **Rollentrainer → Verbinden:** kurz antreten, dann den D100 in der Liste antippen.
+- **Zwift Click → Koppeln:** eine Taste am Click drücken. Erscheinen zwei Einträge, beide koppeln.
+- **Puls → Verbinden:** an der Garmin-Uhr „Herzfrequenz übertragen“ einschalten.
+
+Danach verbinden sich alle drei beim Öffnen der App von selbst.
+
+**4. Rundentaste festlegen (optional).** In den Einstellungen unter „Schalten“ auf
+**Rundentaste festlegen** tippen und eine freie Taste am Click drücken.
+
+---
+
+## Was neu ist gegenüber der Web-App
+
+| | |
+|---|---|
+| **Bluetooth** | CoreBluetooth statt Web Bluetooth. Funktioniert direkt auf dem iPhone, kein Bluefy und kein WebBLE mehr. |
+| **Hintergrund** | Die Aufzeichnung läuft weiter, wenn das iPhone gesperrt ist oder du die App wechselst. |
+| **Live-Aktivität** | Watt, Gang, Puls, Zeit und Zonenfarbe auf dem Sperrbildschirm und in der Dynamic Island. |
+| **Cockpit** | Der Hintergrund leuchtet in der Farbe deiner Leistungszone oder Pulszone. Im Querformat gibt es ein eigenes Layout. |
+| **Schaltgefühl** | Animierte Kassette. Hoch und runter fühlen sich unterschiedlich an, am Anschlag gibt es einen Doppel-Ruck. Klick-Ton optional. |
+| **Sprach-Coach** | Zwischenstände, Pulszone, Runden, Auto-Pause und Rekorde werden angesagt. Abschalten über das Lautsprecher-Symbol im Cockpit. |
+| **Warnton** | Kommt auch bei Stumm-Schalter und gesperrtem iPhone. Musik wird kurz leiser. |
+| **Statistik** | Bestwerte (5 s, 1, 5, 20, 60 min), Leistungskurve, FTP-Schätzung, Wochenübersicht. Konfetti bei neuem Rekord. |
+| **Automatik** | Auto-Pause und optional Auto-Start, Runden per Click-Taste. Die Runden landen in Garmin Connect. |
+| **Fahrten** | Die FIT-Dateien liegen in der Dateien-App unter „Auf meinem iPhone → Trainer → Fahrten“. |
+
+---
+
+## Was ich nicht testen konnte
+
+**Getestet:**
+- Den plattformunabhängigen Teil (FIT-Datei, Physik, Click- und Trainer-Protokoll, Zonen,
+  Bestwerte, Auto-Pause) habe ich unter Linux mit Swift 6.4 kompiliert und mit Tests geprüft.
+- Die FIT-Datei ist **Byte für Byte identisch** mit der aus der Web-App. Die Version mit Runden
+  liest Garmins offizielles FIT SDK ohne Fehler.
+
+**Nicht kompiliert und nicht ausprobiert:** alles, was nur auf dem iPhone läuft:
+- Oberfläche (SwiftUI)
+- Bluetooth (CoreBluetooth)
+- Live-Aktivität
+- Ton und Sprache
+- Haptik
+
+Davon konnte ich nur die Syntax prüfen. Rechne beim ersten Bauen mit Fehlermeldungen.
+
+**Auf echter Hardware unbekannt:**
+- Verhalten des D100 und des Click über CoreBluetooth
+- ob iOS die App im Hintergrund lange genug wach hält
+- ob SideStore die Live-Aktivität richtig signiert
+
+Wenn etwas nicht geht, schick mir das **Bluetooth-Protokoll** (… → Bluetooth-Protokoll →
+Teilen-Symbol oben rechts).

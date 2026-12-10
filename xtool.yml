@@ -1,0 +1,8 @@
+version: 1
+bundleID: de.samuel.trainer
+product: Trainer
+infoPath: Trainer-Info.plist
+iconPath: Resources/AppIcon.png
+extensions:
+  - product: TrainerWidget
+    infoPath: TrainerWidget-Info.plist
