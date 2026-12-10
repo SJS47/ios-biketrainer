@@ -25,6 +25,8 @@ enum F {
 
     static func minutes(_ sec: Int) -> String { "\(Int((Double(sec) / 60).rounded())) min" }
 
+    static func rides(_ count: Int) -> String { count == 1 ? "1 Fahrt" : "\(count) Fahrten" }
+
     static func date(_ unix: Int) -> String {
         Date(timeIntervalSince1970: TimeInterval(unix))
             .formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).hour().minute().locale(de))

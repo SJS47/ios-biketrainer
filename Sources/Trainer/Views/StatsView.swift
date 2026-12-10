@@ -33,7 +33,7 @@ struct StatsView: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 4) {
-                            Text("\(rides.count) Fahrten").font(.headline)
+                            Text(F.rides(rides.count)).font(.headline)
                             Text(F.short(totalSec)).foregroundStyle(Theme.muted)
                             Text("\(F.n(totalKm, 0)) km").foregroundStyle(Theme.muted)
                         }
@@ -109,13 +109,13 @@ struct StatsView: View {
                         .chartXAxis {
                             AxisMarks(values: .stride(by: .weekOfYear, count: 2)) { _ in
                                 AxisGridLine().foregroundStyle(Theme.line)
-                                AxisValueLabel(format: .dateTime.day().month(.twoDigits))
+                                AxisValueLabel(format: .dateTime.day().month(.twoDigits).locale(F.de))
                             }
                         }
                         .chartYAxisLabel("Stunden")
                         .frame(height: 150)
                         let thisWeek = weeks.last
-                        Text("Diese Woche: \(F.short(thisWeek?.seconds ?? 0)), \(F.n(thisWeek?.kj ?? 0)) kcal, \(thisWeek?.rides ?? 0) Fahrten")
+                        Text("Diese Woche: \(F.short(thisWeek?.seconds ?? 0)), \(F.n(thisWeek?.kj ?? 0)) kcal, \(F.rides(thisWeek?.rides ?? 0))")
                             .font(.subheadline).foregroundStyle(Theme.muted)
                     }
                 }
