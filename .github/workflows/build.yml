@@ -3,6 +3,10 @@ name: Build und Test
 on:
   push:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac-Rechner (macos-15-intel, macos-latest, macos-26)"
+        default: macos-15-intel
 
 defaults:
   run:
@@ -21,7 +25,8 @@ jobs:
 
   ios:
     name: iOS-App bauen und im Simulator starten
-    runs-on: macos-latest
+    # Die Apple-Chip-Macs (macos-latest) sind bei GitHub oft ausgelastet, die Intel-Macs seltener.
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
