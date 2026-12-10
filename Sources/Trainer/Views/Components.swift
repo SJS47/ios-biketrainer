@@ -56,6 +56,7 @@ struct MetricTile: View {
     var unit: String
     var tint: Color = Theme.text
     var large = false
+    var dense = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -66,7 +67,7 @@ struct MetricTile: View {
                 .minimumScaleFactor(0.7)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value)
-                    .font(.system(size: large ? 38 : 28, weight: .semibold, design: .rounded))
+                    .font(.system(size: large ? 38 : dense ? 22 : 28, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(tint)
                     .contentTransition(.numericText())
@@ -78,7 +79,7 @@ struct MetricTile: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, large ? 14 : 10)
+        .padding(.vertical, large ? 14 : dense ? 5 : 10)
         .padding(.horizontal, 12)
         .background(Theme.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }

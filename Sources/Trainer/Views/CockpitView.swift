@@ -120,18 +120,18 @@ struct CockpitView: View {
     // MARK: Querformat (Handy am Lenker)
 
     private var landscape: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 4) {
             TopBar(sheet: $sheet)
                 .padding(.horizontal, 12)
             HStack(alignment: .top, spacing: 12) {
-                VStack(spacing: 10) {
+                VStack(spacing: 6) {
                     StatusBanner(sheet: $sheet)
-                    PowerHero(size: .compact)
-                    MetricsGrid(columns: 3)
                     ZoneBar(sheet: $sheet)
+                    PowerHero(size: .compact)
+                    MetricsGrid(columns: 3, dense: true)
                 }
                 .frame(maxWidth: .infinity)
-                VStack(spacing: 10) {
+                VStack(spacing: 6) {
                     GearPanel(compact: true)
                     TerrainControl()
                     RideControls(confirmFinish: $confirmFinish)
@@ -141,7 +141,7 @@ struct CockpitView: View {
             .padding(.horizontal, 12)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 6)
+        .padding(.top, 2)
     }
 }
 
@@ -306,8 +306,8 @@ struct PowerHero: View {
     @EnvironmentObject var model: AppModel
     var size: Size = .regular
 
-    private var numberSize: CGFloat { size == .compact ? 76 : size == .large ? 150 : 112 }
-    private var unitSize: CGFloat { size == .compact ? 22 : size == .large ? 38 : 30 }
+    private var numberSize: CGFloat { size == .compact ? 62 : size == .large ? 150 : 112 }
+    private var unitSize: CGFloat { size == .compact ? 20 : size == .large ? 38 : 30 }
 
     var body: some View {
         let zone = model.glowZone
@@ -359,16 +359,18 @@ struct MetricsGrid: View {
     @EnvironmentObject var model: AppModel
     var columns = 3
     var large = false
+    /// Flache Kacheln fürs iPhone-Querformat
+    var dense = false
 
     var body: some View {
         let hrTint: Color = model.zoneState == .high ? Theme.warn : model.zoneState == .low ? Theme.c2 : model.zoneState == .ok ? Theme.ok : Theme.text
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
-            MetricTile(label: "Tempo", value: model.liveFresh ? F.n(model.virtualSpeed * 3.6, 1) : "–", unit: "km/h", large: large)
-            MetricTile(label: "Trittfrequenz", value: model.cadence.map(String.init) ?? "–", unit: "U/min", large: large)
-            MetricTile(label: "Puls", value: model.heartRate.map(String.init) ?? "–", unit: "bpm", tint: hrTint, large: large)
-            MetricTile(label: "Strecke", value: F.n(model.distanceM / 1000, 2), unit: "km", large: large)
-            MetricTile(label: "Höhenmeter", value: F.n(model.ascent), unit: "m", large: large)
-            MetricTile(label: "Kalorienverbrauch", value: F.n(model.kcal), unit: "kcal", large: large)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: dense ? 6 : 8) {
+            MetricTile(label: "Tempo", value: model.liveFresh ? F.n(model.virtualSpeed * 3.6, 1) : "–", unit: "km/h", large: large, dense: dense)
+            MetricTile(label: "Trittfrequenz", value: model.cadence.map(String.init) ?? "–", unit: "U/min", large: large, dense: dense)
+            MetricTile(label: "Puls", value: model.heartRate.map(String.init) ?? "–", unit: "bpm", tint: hrTint, large: large, dense: dense)
+            MetricTile(label: "Strecke", value: F.n(model.distanceM / 1000, 2), unit: "km", large: large, dense: dense)
+            MetricTile(label: "Höhenmeter", value: F.n(model.ascent), unit: "m", large: large, dense: dense)
+            MetricTile(label: "Kalorienverbrauch", value: F.n(model.kcal), unit: "kcal", large: large, dense: dense)
         }
     }
 }
@@ -386,7 +388,7 @@ struct GearPanel: View {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(erg ? "\(Int(model.ergTarget))" : "\(model.gear)")
-                            .font(.system(size: compact ? 52 : 68, weight: .heavy, design: .rounded))
+                            .font(.system(size: compact ? 44 : 68, weight: .heavy, design: .rounded))
                             .monospacedDigit()
                             .contentTransition(.numericText(value: erg ? model.ergTarget : Double(model.gear)))
                             .animation(.snappy(duration: 0.22), value: model.shiftPulse)
@@ -407,7 +409,7 @@ struct GearPanel: View {
                     }
                 }
                 CassetteView(gear: model.gear, dimmed: erg, pulse: model.shiftPulse, direction: model.lastShiftDir)
-                    .frame(height: compact ? 54 : 78)
+                    .frame(height: compact ? 42 : 78)
                 HStack(spacing: 10) {
                     shiftButton(title: erg ? "−10 W" : "Leichter", symbol: "minus") { model.shiftDown() }
                     shiftButton(title: erg ? "+10 W" : "Schwerer", symbol: "plus") { model.shiftUp() }
@@ -429,7 +431,7 @@ struct GearPanel: View {
                 Image(systemName: symbol).font(.title3.weight(.bold))
                 Text(title).font(.headline)
             }
-            .frame(maxWidth: .infinity, minHeight: compact ? 46 : 56)
+            .frame(maxWidth: .infinity, minHeight: compact ? 42 : 56)
             .foregroundStyle(Theme.text)
             .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.line, lineWidth: 1))
