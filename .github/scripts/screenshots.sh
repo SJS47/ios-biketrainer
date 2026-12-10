@@ -79,8 +79,18 @@ shot() { # name, sheet, scroll, wartezeit, ausrichtung
   local name=$1 sheet=$2 scroll=$3 wait=$4 orient=${5:-none}
   xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null || true
   sleep 1
-  xcrun simctl launch --stdout="$PWD/logs/app-$name.log" --stderr="$PWD/logs/app-$name.log" \
-    "$DEV" "$BUNDLE" -screenshots YES -sheet "$sheet" -scroll "$scroll" -orientation "$orient"
+  # simctl hängt auf dem Intel-Mac manchmal beim Starten: nach 2 Minuten abbrechen, einmal neu versuchen
+  local try
+  for try in 1 2; do
+    if perl -e 'alarm shift; exec @ARGV' 120 xcrun simctl launch \
+      --stdout="$PWD/logs/app-$name.log" --stderr="$PWD/logs/app-$name.log" \
+      "$DEV" "$BUNDLE" -screenshots YES -sheet "$sheet" -scroll "$scroll" -orientation "$orient"; then
+      break
+    fi
+    echo "Start von $name hing (Versuch $try)" | tee -a logs/zusammenfassung.txt
+    xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null || true
+    sleep 5
+  done
   # Warten, bis die App wirklich bereit ist (der Simulator startet sie unterschiedlich schnell)
   for _ in $(seq 1 90); do
     grep -q "Vorführmodus: Beispieldaten geladen" "logs/app-$name.log" 2>/dev/null && break
