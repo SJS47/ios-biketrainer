@@ -8,6 +8,25 @@ Danach dauert ein neuer Build ein paar Minuten.
 
 ---
 
+## Abkürzung: fertige IPA von GitHub laden (ohne WSL und xtool)
+
+Bei jeder Änderung baut ein Mac bei GitHub die App mit derselben xtool-Version, die du unter
+Windows nutzen würdest. Die fertige IPA kannst du direkt herunterladen und **Schritt 1 bis 6
+überspringen**:
+
+1. Im Browser <https://github.com/SJS47/ios-biketrainer/actions> öffnen und anmelden.
+2. Den obersten Lauf **„Build und Test“** mit grünem Haken antippen.
+3. Ganz unten unter **Artifacts** auf **Trainer-IPA** tippen. Das lädt eine ZIP.
+4. Die ZIP in der Dateien-App antippen, dann entpackt sie sich zu `Trainer.ipa`.
+5. Weiter mit **Schritt 7 (SideStore)**.
+
+Die Artefakte bleiben 30 Tage erhalten. Danach unter Actions → „Build und Test“ →
+**Run workflow** einen neuen Lauf starten.
+
+Die Schritte 1 bis 6 brauchst du nur, wenn du lieber selbst auf dem PC baust.
+
+---
+
 ## Was du brauchst
 
 - **Windows 10 oder 11** mit Administratorrechten
@@ -192,11 +211,9 @@ und SideStore meldet, dass keine App-IDs mehr frei sind, musst du ein paar Tage 
 
 ### Updates
 
-Wenn ich dir neue Dateien schicke:
-
-1. Die Dateien in den Ordner kopieren.
-2. Wieder `xtool dev build --ipa` ausführen.
-3. Die neue IPA in SideStore genauso installieren.
+Wenn ich etwas ändere, liegt die neue IPA nach ein paar Minuten bei GitHub unter Actions
+(siehe Abkürzung oben). Baust du selbst: Dateien aktualisieren, `xtool dev build --ipa`
+ausführen. In beiden Fällen installierst du die neue IPA in SideStore genauso wie beim ersten Mal.
 
 Die App bleibt dabei dieselbe, deine Fahrten und Einstellungen bleiben erhalten.
 **Löschst du die App, sind die gespeicherten Fahrten auf dem iPhone weg.** In Garmin Connect
@@ -250,27 +267,26 @@ Danach verbinden sich alle drei beim Öffnen der App von selbst.
 
 ---
 
-## Was ich nicht testen konnte
+## Was getestet ist und was nicht
 
 **Getestet:**
-- Den plattformunabhängigen Teil (FIT-Datei, Physik, Click- und Trainer-Protokoll, Zonen,
-  Bestwerte, Auto-Pause) habe ich unter Linux mit Swift 6.4 kompiliert und mit Tests geprüft.
-- Die FIT-Datei ist **Byte für Byte identisch** mit der aus der Web-App. Die Version mit Runden
-  liest Garmins offizielles FIT SDK ohne Fehler.
+- **Kern:** FIT-Datei, Physik, Click- und Trainer-Protokoll, Zonen, Bestwerte und Auto-Pause.
+  18 Tests, unter Linux und bei jedem Build auf GitHub. Die FIT-Datei ist **Byte für Byte
+  identisch** mit der aus der Web-App. Die Version mit Runden liest Garmins offizielles FIT SDK
+  ohne Fehler.
+- **Kompilieren:** Die ganze App einschließlich Live-Aktivität baut bei jeder Änderung auf einem
+  Mac bei GitHub mit Xcode 26.3 ohne Fehler, mit xtool wie unter Windows.
+- **Simulator:** Auf einem iPhone 17 Pro mit iOS 26.2 startet die App im Demo-Modus. Auf
+  Bildschirmfotos geprüft sind Cockpit, Diagramme, Fahrten, Statistik, Geräte, Einstellungen,
+  Pulszone und die Live-Aktivität in der Dynamic Island. Die Fotos liegen im Branch `ergebnisse`.
 
-**Nicht kompiliert und nicht ausprobiert:** alles, was nur auf dem iPhone läuft:
-- Oberfläche (SwiftUI)
-- Bluetooth (CoreBluetooth)
-- Live-Aktivität
-- Ton und Sprache
-- Haptik
-
-Davon konnte ich nur die Syntax prüfen. Rechne beim ersten Bauen mit Fehlermeldungen.
-
-**Auf echter Hardware unbekannt:**
-- Verhalten des D100 und des Click über CoreBluetooth
-- ob iOS die App im Hintergrund lange genug wach hält
-- ob SideStore die Live-Aktivität richtig signiert
+**Nicht getestet,** weil der Simulator es nicht kann oder dein Pi dafür nötig ist:
+- **Bluetooth:** D100, Zwift Click und der Puls der Garmin-Uhr über CoreBluetooth.
+  Der Simulator hat kein Bluetooth.
+- **Haptik, Warnton und Sprachansagen** auf dem echten iPhone
+- **Hintergrundbetrieb** bei gesperrtem iPhone und die Sperrbildschirm-Ansicht der Live-Aktivität
+- **SideStore:** ob die Signatur mit Live-Aktivität klappt
+- **Upload:** zu deinem Home Assistant
 
 Wenn etwas nicht geht, schick mir das **Bluetooth-Protokoll** (… → Bluetooth-Protokoll →
 Teilen-Symbol oben rechts).

@@ -55,6 +55,11 @@ shot() { # name, sheet, scroll, wartezeit
   sleep 1
   xcrun simctl launch --stdout="$PWD/logs/app-$name.log" --stderr="$PWD/logs/app-$name.log" \
     "$UDID" "$BUNDLE" -screenshots YES -sheet "$sheet" -scroll "$scroll"
+  # Warten, bis die App wirklich bereit ist (der Simulator startet sie unterschiedlich schnell)
+  for _ in $(seq 1 90); do
+    grep -q "Vorführmodus: Beispieldaten geladen" "logs/app-$name.log" 2>/dev/null && break
+    sleep 1
+  done
   sleep "$wait"
   xcrun simctl io "$UDID" screenshot "screenshots/$name.png"
   if running; then
@@ -67,19 +72,19 @@ shot() { # name, sheet, scroll, wartezeit
   tail -n 15 "logs/app-$name.log" || true
 }
 
-shot 01-cockpit none none 30
-shot 02-diagramme none charts 22
+shot 01-cockpit none none 15
+shot 02-diagramme none charts 10
 # Live-Aktivität in der Dynamic Island: App läuft weiter, Einstellungen im Vordergrund
 xcrun simctl launch "$UDID" com.apple.Preferences || true
 sleep 6
 xcrun simctl io "$UDID" screenshot screenshots/03-dynamic-island.png
-shot 04-fahrt-gespeichert finish none 20
-shot 05-statistik stats none 20
-shot 06-fahrten rides none 20
-shot 07-geraete devices none 20
-shot 08-einstellungen settings none 20
-shot 09-pulszone zone none 20
-shot 10-protokoll log none 20
+shot 04-fahrt-gespeichert finish none 5
+shot 05-statistik stats none 6
+shot 06-fahrten rides none 6
+shot 07-geraete devices none 6
+shot 08-einstellungen settings none 6
+shot 09-pulszone zone none 6
+shot 10-protokoll log none 6
 
 # Absturzberichte einsammeln
 find ~/Library/Logs/DiagnosticReports -newer "$APP/Info.plist" \( -name "Trainer*" -o -name "*.ips" \) \

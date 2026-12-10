@@ -7,12 +7,12 @@ public enum HRZoneChoice: String, Codable, CaseIterable, Sendable {
 
     public var label: String {
         switch self {
-        case .z1: return "Zone 1 (50–60 %)"
-        case .z2: return "Zone 2 (60–70 %)"
-        case .z3: return "Zone 3 (70–80 %)"
-        case .z4: return "Zone 4 (80–90 %)"
-        case .z5: return "Zone 5 (90–100 %)"
-        case .custom: return "Eigene Grenzen"
+        case .z1: return "Z1 · 50–60 %"
+        case .z2: return "Z2 · 60–70 %"
+        case .z3: return "Z3 · 70–80 %"
+        case .z4: return "Z4 · 80–90 %"
+        case .z5: return "Z5 · 90–100 %"
+        case .custom: return "Eigene"
         }
     }
 

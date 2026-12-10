@@ -218,7 +218,7 @@ struct ZoneBar: View {
 
     var body: some View {
         if let band = model.hrBand {
-            let st = model.zoneState
+            let st = HRZones.state(band, hr: model.heartRate)
             let color: Color = st == .high ? Theme.warn : st == .low ? Theme.c2 : st == .ok ? Theme.ok : Theme.muted
             let word: String = st == .high ? "zu hoch" : st == .low ? "zu niedrig" : st == .ok ? "in der Zone" : "kein Puls"
             Button { sheet = .zone } label: {
