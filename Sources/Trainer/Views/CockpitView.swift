@@ -137,14 +137,20 @@ struct TopBar: View {
                     .frame(width: 9, height: 9)
                     .opacity(model.recording ? (model.elapsed % 2 == 0 ? 1 : 0.35) : 1)
                     .animation(.easeInOut(duration: 0.4), value: model.elapsed)
-                Text(model.statusWord)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.muted)
-                Text(F.clock(model.elapsed))
-                    .font(.system(.title3, design: .rounded).weight(.semibold))
-                    .monospacedDigit()
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(model.statusWord)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                    Text(F.clock(model.elapsed))
+                        .font(.system(.title3, design: .rounded).weight(.semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
+                }
             }
-            Spacer()
+            .layoutPriority(1)
+            Spacer(minLength: 4)
             iconButton("antenna.radiowaves.left.and.right", color: devicesColor) { sheet = .devices }
             iconButton(model.settings.hrZoneOn ? "heart.circle.fill" : "heart.circle", color: model.settings.hrZoneOn ? Theme.warn : Theme.muted) { sheet = .zone }
             iconButton(model.settings.voiceOn ? "speaker.wave.2.fill" : "speaker.slash", color: model.settings.voiceOn ? Theme.text : Theme.muted) {
@@ -159,7 +165,7 @@ struct TopBar: View {
                 Image(systemName: "ellipsis.circle")
                     .font(.title2)
                     .foregroundStyle(Theme.text)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 38, height: 40)
             }
         }
     }
@@ -169,7 +175,7 @@ struct TopBar: View {
             Image(systemName: symbol)
                 .font(.title3)
                 .foregroundStyle(color)
-                .frame(width: 40, height: 40)
+                .frame(width: 38, height: 40)
         }
         .buttonStyle(.plain)
     }

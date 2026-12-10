@@ -28,6 +28,7 @@ final class DemoTrainer {
     var target = 120.0
     private var cad = 0.0
     private var power = 0.0
+    private var hr = 125.0
     private var timer: Timer?
     weak var model: AppModel?
 
@@ -46,8 +47,9 @@ final class DemoTrainer {
         let s = model.settings
         let speed = (cad / 60) * (s.chainring / max(1, s.cog)) * Physics.wheel * 3.6
         power += (target - power) * 0.3
+        hr += ((100 + power * 0.2 + 4 * sin(t / 40)) - hr) * 0.02
         model.onTrainerData(FTMS.BikeData(speedKmh: speed, cadence: cad.rounded(),
-                                          power: max(0, Int(power + Double.random(in: -5...5))), hr: nil))
+                                          power: max(0, Int(power + Double.random(in: -5...5))), hr: Int(hr.rounded())))
     }
 }
 
@@ -386,6 +388,7 @@ final class AppModel: ObservableObject {
     func startRide(auto: Bool = false) {
         guard ride == nil else { return }
         ride = Ride(now: nowInt)
+        log(auto ? "Aufnahme automatisch gestartet" : "Aufnahme gestartet")
         energyKj = 0
         ascentM = 0
         lastVoiceMinute = 0
@@ -401,6 +404,7 @@ final class AppModel: ObservableObject {
         Recorder.pause(&r, now: nowInt, kind: kind)
         ride = r
         store.saveCurrent(r)
+        log(kind == .auto ? "Auto-Pause" : "Pause")
         if kind == .auto && settings.voiceOn && settings.voicePause { audio.say("Pause.") }
         updateActivity(force: true)
     }
@@ -411,6 +415,7 @@ final class AppModel: ObservableObject {
         Recorder.resume(&r, now: nowInt)
         ride = r
         store.saveCurrent(r)
+        log(wasAuto ? "Weiter nach Auto-Pause" : "Weiter")
         if wasAuto && settings.voiceOn && settings.voicePause { audio.say("Weiter geht's.") }
         updateActivity(force: true)
     }
@@ -713,12 +718,9 @@ final class AppModel: ObservableObject {
         energyKj = r.samples.reduce(0) { $0 + Double($1.p) } / 1000
         ascentM = Summary.summarize(r.samples).ascent
         lastVoiceMinute = r.samples.count / 60
-        gear = 14
+        gear = 11
         slope = r.samples.last?.sl ?? 2
         if settings.liveActivity { activity.start(state: activityState(), startedAt: rideStartDate) }
-        if ScreenshotMode.sheet == "finish", let first = rides.first {
-            finished = FinishInfo(rideId: first.id, records: [300, 1200])
-        }
         log("Vorführmodus: Beispieldaten geladen")
     }
 

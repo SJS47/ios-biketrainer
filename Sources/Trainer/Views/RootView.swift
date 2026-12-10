@@ -67,6 +67,11 @@ struct RootView: View {
                 if let name = ScreenshotMode.sheet, let s = Sheet(rawValue: name) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1) { sheet = s }
                 }
+                if ScreenshotMode.sheet == "finish" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                        if let first = model.rides.first { model.finished = FinishInfo(rideId: first.id, records: [300, 1200]) }
+                    }
+                }
             }
     }
 }

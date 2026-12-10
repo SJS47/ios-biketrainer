@@ -127,6 +127,17 @@ final class CoreTests: XCTestCase {
         XCTAssertFalse(AutoPauseLogic.isPedaling(cadence: 0, power: 10))
     }
 
+    func testAutoPauseStartsCountingAtFirstCall() {
+        // Fahrt läuft schon (z. B. nach Neustart der App), Trainer liefert noch keine Daten
+        var l = AutoPauseLogic()
+        XCTAssertNil(l.update(now: 1_800_000_000, pedaling: false, state: .recording, autoStart: false, autoPause: true))
+        XCTAssertNil(l.update(now: 1_800_000_002, pedaling: true, state: .recording, autoStart: false, autoPause: true))
+        XCTAssertNil(l.update(now: 1_800_000_010, pedaling: true, state: .recording, autoStart: false, autoPause: true))
+        var m = AutoPauseLogic()
+        XCTAssertNil(m.update(now: 1_800_000_000, pedaling: false, state: .recording, autoStart: false, autoPause: true))
+        XCTAssertEqual(m.update(now: 1_800_000_005, pedaling: false, state: .recording, autoStart: false, autoPause: true), .pause)
+    }
+
     func testShiftGuard() {
         var g = ShiftGuard()
         XCTAssertTrue(g.allow(1, now: 1.0))

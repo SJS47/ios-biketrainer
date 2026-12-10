@@ -19,11 +19,14 @@ public struct AutoPauseLogic: Sendable {
 
     var pedaling = false
     var changedAt: Double = 0
+    var started = false
 
     public init() {}
 
     /// `pedaling`: Kurbel dreht sich bzw. Leistung liegt an. Gibt höchstens eine Aktion zurück.
     public mutating func update(now: Double, pedaling p: Bool, state: RideState, autoStart: Bool, autoPause: Bool) -> Action? {
+        // Erster Aufruf: ab jetzt zählen, sonst würde sofort pausiert (Zeit seit 1970 statt seit Start)
+        if !started { started = true; pedaling = p; changedAt = now }
         if p != pedaling { pedaling = p; changedAt = now }
         let held = now - changedAt
         switch state {

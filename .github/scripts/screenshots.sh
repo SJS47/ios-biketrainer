@@ -43,8 +43,10 @@ echo "## Simulator" >> "$SUMMARY"
 CRASHED=0
 
 running() {
-  xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -i "$BUNDLE" >> logs/prozesse.txt || true
-  xcrun simctl spawn "$UDID" launchctl list 2>/dev/null | grep -q -i "$BUNDLE"
+  local list
+  list=$(xcrun simctl spawn "$UDID" launchctl list 2>/dev/null || true)
+  echo "$list" | grep -i "$BUNDLE" >> logs/prozesse.txt || true
+  [[ "$list" == *"$BUNDLE"* ]]
 }
 
 shot() { # name, sheet, scroll, wartezeit
@@ -65,19 +67,19 @@ shot() { # name, sheet, scroll, wartezeit
   tail -n 15 "logs/app-$name.log" || true
 }
 
-shot 01-cockpit none none 25
-shot 02-diagramme none charts 12
+shot 01-cockpit none none 30
+shot 02-diagramme none charts 22
 # Live-Aktivität in der Dynamic Island: App läuft weiter, Einstellungen im Vordergrund
 xcrun simctl launch "$UDID" com.apple.Preferences || true
-sleep 4
+sleep 6
 xcrun simctl io "$UDID" screenshot screenshots/03-dynamic-island.png
-shot 04-fahrt-gespeichert finish none 12
-shot 05-statistik stats none 10
-shot 06-fahrten rides none 8
-shot 07-geraete devices none 8
-shot 08-einstellungen settings none 8
-shot 09-pulszone zone none 8
-shot 10-protokoll log none 8
+shot 04-fahrt-gespeichert finish none 20
+shot 05-statistik stats none 20
+shot 06-fahrten rides none 20
+shot 07-geraete devices none 20
+shot 08-einstellungen settings none 20
+shot 09-pulszone zone none 20
+shot 10-protokoll log none 20
 
 # Absturzberichte einsammeln
 find ~/Library/Logs/DiagnosticReports -newer "$APP/Info.plist" \( -name "Trainer*" -o -name "*.ips" \) \

@@ -61,14 +61,21 @@ struct TrainerLiveActivity: Widget {
                     .padding(.horizontal, 8)
                 }
             } compactLeading: {
-                HStack(spacing: 3) {
-                    Image(systemName: "bolt.fill").foregroundStyle(zoneColor)
-                    Text("\(s.power)").monospacedDigit().foregroundStyle(zoneColor)
-                }
+                Text("\(s.power)")
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(zoneColor)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .padding(.leading, 4)
             } compactTrailing: {
-                Text(s.isErg ? "\(s.ergTarget)W" : "G\(s.gear)")
+                Text(s.isErg ? "\(s.ergTarget)" : "G\(s.gear)")
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Theme.accent)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .padding(.trailing, 4)
             } minimal: {
                 Text("\(s.power)")
                     .font(.caption2.weight(.bold))

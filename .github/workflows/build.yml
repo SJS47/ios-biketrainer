@@ -59,6 +59,13 @@ jobs:
           xtool dev build --ipa 2>&1 | tee logs/build-ipa.log
           ls -la xtool
 
+      - name: IPA hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trainer-IPA
+          path: xtool/*.ipa
+          retention-days: 30
+
       # Kostet auf dem Intel-Mac rund 14 Minuten, deshalb nur auf Wunsch:
       # von Hand starten oder „[bilder]“ in die Commit-Nachricht schreiben.
       - name: Im Simulator starten und Bildschirmfotos machen
@@ -83,14 +90,6 @@ jobs:
           git add -A
           git commit -q -m "Ergebnisse für ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" ergebnisse
-
-      - name: IPA hochladen
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Trainer-IPA
-          path: xtool/*.ipa
-          retention-days: 30
 
       - name: Bildschirmfotos und Protokolle hochladen
         if: always()

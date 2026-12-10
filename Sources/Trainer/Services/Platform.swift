@@ -50,7 +50,7 @@ final class AppLog: ObservableObject {
 
     func add(_ msg: String) {
         let line = "\(formatter.string(from: Date()))  \(msg)"
-        print(line)
+        FileHandle.standardError.write(Data((line + "\n").utf8))
         let apply = { [weak self] in
             guard let self else { return }
             self.lines.append(line)
