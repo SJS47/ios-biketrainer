@@ -113,7 +113,9 @@ final class AppModel: ObservableObject {
         gear = (1...Physics.gears.count).contains(g) ? g : 10
         haptics.enabled = settings.haptics
         rides = store.loadAll()
-        pendingResume = store.loadCurrent()
+        // Im Vorführmodus keine Rückfrage zur unterbrochenen Fahrt: Die Meldung würde
+        // das Blatt verdrängen, das für das Bildschirmfoto geöffnet werden soll.
+        pendingResume = ScreenshotMode.isOn ? nil : store.loadCurrent()
         ble.model = self
         ble.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
         activity.cleanUpStale()
