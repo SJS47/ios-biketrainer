@@ -70,6 +70,8 @@ jobs:
       # von Hand starten oder „[bilder]“ in die Commit-Nachricht schreiben.
       - name: Im Simulator starten und Bildschirmfotos machen
         if: github.event_name == 'workflow_dispatch' && inputs.screenshots || contains(github.event.head_commit.message, '[bilder]')
+        env:
+          NUR_QUER: ${{ contains(github.event.head_commit.message, '[quer]') }}
         run: bash .github/scripts/screenshots.sh
 
       - name: Ergebnisse in den Branch „ergebnisse“ schreiben

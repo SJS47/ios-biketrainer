@@ -20,6 +20,7 @@ enum ScreenshotMode {
         guard let o = orientation, o != "none" else { return }
         let mask: UIInterfaceOrientationMask = o == "landscape" ? .landscapeRight : .portrait
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            scene.keyWindow?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
             scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { error in
                 log("Vorführmodus: Drehen nicht möglich (\(error.localizedDescription))")
             }

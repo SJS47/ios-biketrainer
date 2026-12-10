@@ -53,6 +53,27 @@ running() {
   [[ "$list" == *"$BUNDLE"* ]]
 }
 
+rotate() { # dreht das Simulator-Fenster über das Menü „Device → Rotate Left“
+  open -a Simulator --args -CurrentDeviceUDID "$DEV" || true
+  sleep 4
+  osascript <<'OSA' 2>&1 | tee -a logs/drehen.txt || true
+tell application "Simulator" to activate
+delay 1
+tell application "System Events"
+  tell process "Simulator"
+    try
+      click menu item "Rotate Left" of menu "Device" of menu bar 1
+      return "Menü: Rotate Left"
+    on error errMsg
+      key code 123 using command down
+      return "Tastenkürzel, Menü-Fehler: " & errMsg
+    end try
+  end tell
+end tell
+OSA
+  sleep 4
+}
+
 DEV=$UDID
 shot() { # name, sheet, scroll, wartezeit, ausrichtung
   local name=$1 sheet=$2 scroll=$3 wait=$4 orient=${5:-none}
@@ -77,6 +98,7 @@ shot() { # name, sheet, scroll, wartezeit, ausrichtung
   tail -n 15 "logs/app-$name.log" || true
 }
 
+if [ "${NUR_QUER:-false}" != "true" ]; then
 shot 01-cockpit none none 15
 shot 02-diagramme none charts 10
 # Live-Aktivität in der Dynamic Island: App läuft weiter, Einstellungen im Vordergrund
@@ -90,6 +112,7 @@ shot 07-geraete devices none 6
 shot 08-einstellungen settings none 6
 shot 09-pulszone zone none 6
 shot 10-protokoll log none 6
+fi
 shot 11-iphone-quer none none 12 landscape
 
 # iPad: dieselbe App, eigenes Layout
@@ -102,8 +125,9 @@ xcrun simctl status_bar "$IPAD" override --time "9:41" --batteryState charged --
 xcrun simctl privacy "$IPAD" grant all "$BUNDLE" || true
 DEV=$IPAD
 shot 12-ipad-hoch none none 15
+rotate
 shot 13-ipad-quer none none 15 landscape
-shot 14-ipad-statistik stats none 8 landscape
+shot 14-ipad-statistik stats none 12 landscape
 
 # Absturzberichte einsammeln
 find ~/Library/Logs/DiagnosticReports -newer "$APP/Info.plist" \( -name "Trainer*" -o -name "*.ips" \) \
