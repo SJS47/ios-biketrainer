@@ -148,7 +148,7 @@ struct SettingsView: View {
         HStack {
             Text(label)
             Spacer()
-            TextField(label, value: value, format: .number.precision(.fractionLength(0...digits)))
+            TextField(label, value: value, format: .number.precision(.fractionLength(0...digits)).locale(F.de))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: 90)
