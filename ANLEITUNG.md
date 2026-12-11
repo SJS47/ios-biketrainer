@@ -209,6 +209,10 @@ Sobald iPhone und PC im selben WLAN sind und AltServer läuft, frischt AltStore 
 
 **Auf dem PC:**
 1. **iTunes** aus dem Microsoft Store installieren. iCloud brauchst du nicht.
+   > **„Treiber nicht installiert“ in iTunes?** Unter Einstellungen → Windows Update →
+   > Erweiterte Optionen → **Optionale Updates → Treiberupdates** nach Einträgen von „Apple, Inc.“
+   > schauen und installieren. Hilft das nicht, iTunes aus dem Store deinstallieren und die
+   > 64-Bit-Version direkt von Apple installieren: <https://www.apple.com/itunes/download/win64>
 2. **AltServer** laden: <https://cdn.altstore.io/file/altstore/altinstaller.zip>
    (das ist der Windows-Download von altstore.io). Die ZIP entpacken und `Setup.exe` ausführen.
 3. Im Startmenü „AltServer“ suchen → Rechtsklick → **Als Administrator ausführen**.
@@ -237,19 +241,19 @@ des PCs startest du es wieder über das Startmenü als Administrator.
 
 ### 7.2 Den Trainer installieren
 
-**1. Die IPA aufs iPhone holen.** Am einfachsten direkt in Safari auf dem iPhone, wie oben in der
-Abkürzung beschrieben. Die ZIP landet in der Dateien-App unter **Downloads**. Einmal antippen,
-dann liegt dort `Trainer.ipa`.
+**1. Die IPA auf den PC holen.** Bei GitHub den obersten grünen Lauf öffnen, **Trainer-IPA**
+laden und die ZIP entpacken (siehe Abkürzung oben). Baust du selbst, liegt sie schon auf dem PC.
 
-Baust du selbst am PC, bring die IPA über iCloud Drive, OneDrive oder per E-Mail aufs iPhone.
+**2. Vom PC aus installieren:**
+1. iPhone per Kabel anstecken und entsperren. AltServer muss laufen.
+2. **Shift gedrückt halten** und auf das **AltServer-Symbol** in der Taskleiste klicken
+   (klappt es nicht, Shift + Rechtsklick). Jetzt gibt es zusätzlich **Sideload .ipa…**.
+3. **Sideload .ipa… → dein iPhone → `Trainer.ipa`** wählen und warten, bis AltServer fertig meldet.
 
-**2. Installieren.** Der PC muss an sein und AltServer laufen, das iPhone im selben WLAN:
-1. **AltStore → My Apps → +** oben links → `Trainer.ipa` auswählen.
-2. AltStore fragt nach den **App-Erweiterungen**. Der Trainer hat eine, die Live-Aktivität.
-   Wähle **Keep App Extensions** (behalten). Mit **Remove App Extensions** fehlt nur die
-   Live-Aktivität, alles andere geht trotzdem.
-
-Findet AltStore den PC nicht („Could not find AltServer“), steck das iPhone per Kabel an.
+> **Warum nicht über AltStore auf dem iPhone?** Dort (**My Apps → +**) bricht die Installation
+> mit **AltServer.ServerError 2005** ab („The given data was not valid JSON“). AltServer für
+> Windows schickt AltStore dabei eine Antwort, die AltStore nicht lesen kann. Über das
+> AltServer-Menü am PC klappt es.
 
 **Wie viel Platz du hast:** Mit der kostenlosen Apple-ID sind pro Gerät höchstens **3 Apps** aktiv.
 AltStore zählt mit, der Trainer auch, bleibt noch eine.
@@ -270,6 +274,9 @@ Neben jeder App zeigt AltStore unter **My Apps**, wie viele Tage sie noch läuft
 - AltStore frischt im Hintergrund selbst auf, wenn das iPhone im selben WLAN ist wie der PC mit
   laufendem AltServer. Der PC muss also mindestens einmal in der Woche an sein.
 - Von Hand: bei laufendem AltServer AltStore öffnen und unter **My Apps** auf **Refresh All** tippen.
+- Bricht das Auffrischen ebenfalls mit Fehler 2005 ab, installierst du den Trainer einfach wie in
+  7.2 noch einmal über **Sideload .ipa…** am PC. Die App wird überschrieben, Fahrten und
+  Einstellungen bleiben erhalten.
 - Ist eine App abgelaufen, startet sie nicht mehr. Deine Fahrten bleiben erhalten, nach dem
   Auffrischen geht sie wieder.
 - Ist **AltStore selbst** abgelaufen: iPhone an den PC, AltServer-Symbol → **Install AltStore**.
@@ -287,7 +294,8 @@ zeigt ein eigenes Layout. Fahrten und Einstellungen liegen pro Gerät, iPhone un
 
 Wenn ich etwas ändere, liegt die neue IPA nach ein paar Minuten bei GitHub unter Actions
 (siehe Abkürzung oben). Baust du selbst: Dateien aktualisieren, `xtool dev build --ipa`
-ausführen. In beiden Fällen installierst du die neue IPA in AltStore genauso wie beim ersten Mal.
+ausführen. In beiden Fällen installierst du die neue IPA wie beim ersten Mal über
+**Sideload .ipa…** am PC.
 
 Die App bleibt dabei dieselbe, deine Fahrten und Einstellungen bleiben erhalten.
 **Löschst du die App, sind die gespeicherten Fahrten auf dem iPhone weg.** In Garmin Connect
