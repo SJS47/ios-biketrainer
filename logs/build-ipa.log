@@ -1,0 +1,50 @@
+Building for debugging...
+[0/11] Write sources
+[4/11] Write swift-version-1977FEB4D2752686.txt
+[6/21] Compiling TrainerCore Automation.swift
+[7/21] Compiling TrainerCore FitEncoder.swift
+[8/21] Compiling TrainerCore Model.swift
+[9/21] Emitting module TrainerCore
+[10/21] Compiling TrainerCore Recorder.swift
+[11/21] Compiling TrainerCore Records.swift
+[12/21] Compiling TrainerCore Physics.swift
+[13/21] Compiling TrainerCore Protocols.swift
+[14/23] Compiling TrainerCore Summary.swift
+[15/23] Compiling TrainerCore Zones.swift
+[16/23] Compiling TrainerShared Shared.swift
+[17/23] Emitting module TrainerShared
+[18/41] Emitting module TrainerWidget
+[19/41] Compiling TrainerWidget TrainerLiveActivity.swift
+[19/41] Compiling TrainerWidget-Extension stub.c
+[20/41] Write Objects.LinkFileList
+[21/41] Linking TrainerWidget-Extension
+[23/41] Compiling Trainer TrainerApp.swift
+[24/41] Compiling Trainer CockpitView.swift
+[25/41] Compiling Trainer Components.swift
+[26/41] Compiling Trainer DevicesView.swift
+[27/41] Compiling Trainer LiveCharts.swift
+[28/41] Compiling Trainer HAClient.swift
+[29/41] Compiling Trainer LiveActivityController.swift
+[30/41] Compiling Trainer Platform.swift
+[31/41] Compiling Trainer RideStore.swift
+[32/41] Compiling Trainer Settings.swift
+[33/45] Emitting module Trainer
+[34/45] Compiling Trainer AppModel.swift
+[35/45] Compiling Trainer BLEManager.swift
+[36/45] Compiling Trainer Links.swift
+[37/45] Compiling Trainer ScreenshotMode.swift
+[38/45] Compiling Trainer AudioCoach.swift
+[39/45] Compiling Trainer RidesView.swift
+[40/45] Compiling Trainer RootView.swift
+[41/45] Compiling Trainer SettingsView.swift
+[42/45] Compiling Trainer StatsView.swift
+[42/45] Compiling Trainer-App stub.c
+[43/45] Write Objects.LinkFileList
+[44/45] Linking Trainer-App
+Build complete! (96.20s)
+Planning...
+[LSP] Created .sourcekit-lsp/config.json for enhanced IDE support. You may
+      need to restart your editor for the change to take effect.
+      You can disable this with `skipLSP: true` in xtool.yml.
+Packaging...
+Wrote to /Users/runner/work/ios-biketrainer/ios-biketrainer/xtool/Trainer.ipa
