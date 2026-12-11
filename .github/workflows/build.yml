@@ -84,6 +84,7 @@ jobs:
           OUT=$RUNNER_TEMP/ergebnisse
           mkdir -p "$OUT"
           cp -R screenshots logs "$OUT"/ 2>/dev/null || true
+          cp xtool/*.ipa "$OUT"/ 2>/dev/null || true
           echo "Commit: $GITHUB_SHA" > "$OUT/LAUF.txt"
           echo "Lauf: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$OUT/LAUF.txt"
           xcodebuild -version >> "$OUT/LAUF.txt" 2>/dev/null || true
